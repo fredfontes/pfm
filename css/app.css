@@ -163,3 +163,5 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 .bar-col:focus-visible { outline: 2px solid var(--md-sys-color-primary); }
 .month.current { border-width: 2px; border-color: var(--md-sys-color-primary); padding: 9px 11px; }
 .month.current small { color: var(--md-sys-color-primary); font-weight: 500; }
+.brand-full { font-weight: 500; font-size: .72em; letter-spacing: 0; }
+@media (max-width: 859px) { .brand-full { display: none; } }

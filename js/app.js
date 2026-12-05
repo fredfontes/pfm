@@ -222,12 +222,12 @@ async function render() {
   const { groups, grand, net } = groupByCategory(shown);
 
   // Gráficos: rosca do mês escolhido (ou do mais recente) e evolução por categoria
-  const pieMonth = selectedMonth || (months[0] && months[0].month);
-  const pieRows = pieMonth ? rows.filter(r => monthOfRow(r, invById) === pieMonth) : rows;
+  const pieRows = selectedMonth ? rows.filter(r => monthOfRow(r, invById) === selectedMonth) : rows;
+  const pieLabel = selectedMonth ? monthLabel(selectedMonth + '-01') : 'todos os meses';
   const pie = groupByCategory(pieRows).groups.map(g => ({ cat: g.cat, total: g.total }));
   const evo = categoryByMonth(rows, live);
   $('charts').innerHTML =
-    (pie.length ? `<div class="card"><h3 class="md-typescale-title-medium">Categorias em ${pieMonth ? monthLabel(pieMonth + '-01') : 'todo o período'}${!selectedMonth && months.length > 1 ? ' (mês mais recente)' : ''}</h3>${donutHtml(pie, catById, pieMonth ? monthLabel(pieMonth + '-01') : 'Total')}</div>` : '') +
+    (pie.length ? `<div class="card"><h3 class="md-typescale-title-medium">Categorias em ${pieLabel}</h3>${donutHtml(pie, catById, selectedMonth ? pieLabel : 'Todos')}</div>` : '') +
     (evo.months.length > 1 ? `<div class="card"><h3 class="md-typescale-title-medium">Evolução por categoria</h3><div class="chart-scroll">${stackedBarsSvg(evo, catById, selectedMonth)}</div>${legendHtml(evo.series, catById)}</div>` : '');
 
   // Total acumulado + categorias expansíveis
