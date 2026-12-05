@@ -181,3 +181,11 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 .donut .legend li { display: contents; }
 .donut .legend span { flex: none; }
 .donut .legend b { font-weight: 500; text-align: right; }
+
+/* Mobile: a rolagem do histórico fica dentro do cartão (que não passa da largura da tela); % da legenda à direita */
+main > * { min-width: 0; }
+.months .card { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.month-list { max-width: 100%; }
+@media (max-width: 859px) {
+  .donut .legend { grid-template-columns: 12px 1fr auto; width: 100%; flex: 1 1 100%; }
+}
