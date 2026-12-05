@@ -75,3 +75,10 @@ export function monthlyTotals(rows, invoices = []) {
   }
   return [...m.values()].map(g => ({ ...g, total: round2(g.total) })).sort((a, b) => b.month.localeCompare(a.month));
 }
+
+// Mês aberto ao carregar: o mês atual do calendário se houver fatura dele; senão o mais recente. `months` vem do mais novo ao mais antigo.
+export function pickDefaultMonth(months, todayISO) {
+  const cur = (todayISO || '').slice(0, 7);
+  if (months.some(m => m.month === cur)) return cur;
+  return months.length ? months[0].month : null;
+}

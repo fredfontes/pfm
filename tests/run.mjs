@@ -516,5 +516,13 @@ eq([isPasswordError({ name: 'PasswordException', code: 1 }), isPasswordError(new
   eq(donutHtml([], cats, 'x'), '', 'donutHtml vazio');
 }
 
+{
+  const { pickDefaultMonth } = await import('../js/report.js');
+  const ms = [{ month: '2026-11' }, { month: '2026-10' }];
+  eq(pickDefaultMonth(ms, '2026-10-20'), '2026-10', 'mês padrão: o atual, se tiver fatura');
+  eq(pickDefaultMonth(ms, '2026-12-05'), '2026-11', 'mês padrão: sem fatura do mês atual, o mais recente');
+  eq(pickDefaultMonth([], '2026-12-05'), null, 'mês padrão: sem dados');
+}
+
 console.log(failed ? `\n${failed} teste(s) falharam` : '\nTodos os testes passaram');
 process.exit(failed ? 1 : 0);

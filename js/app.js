@@ -4,7 +4,7 @@ import { extractPages, pagesToText, hasText, ocrPages, isPasswordError } from '.
 import { detectSubscriptions, CATEGORIES } from './categories.js';
 import { saveTx, allTx, allRules, allInvoices, saveInvoice, deleteInvoice, clearAll, exportBackup, importBackup, allOverrides, saveOverride, deleteOverride, allCategories, saveCategory } from './db.js';
 import { brandFor } from './brands.js';
-import { categorizeAll, groupByCategory, invoiceStats, invoiceLabel, fmtDate, monthLabel, monthlyTotals, monthOfRow } from './report.js';
+import { categorizeAll, groupByCategory, invoiceStats, invoiceLabel, fmtDate, monthLabel, monthlyTotals, monthOfRow, pickDefaultMonth } from './report.js';
 import { VERSION } from './version.js';
 import { sumRows } from './normalize.js';
 import { categoryByMonth, stackedBarsSvg, donutHtml, legendHtml } from './charts.js';
@@ -18,6 +18,7 @@ let catById = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 let view = { rows: [], cats: CATEGORIES, overrides: new Map() };
 let selectedId = null;
 let selectedMonth = null; // 'YYYY-MM' ou null = todos os meses
+let monthChosen = false;   // já escolheu (ou recebeu o padrão) neste carregamento
 
 // Padrões que acompanham o projeto (data/defaults.json): edições e categorias; as da pessoa vencem.
 let defaultsPromise;
@@ -190,6 +191,7 @@ async function render() {
   view = { rows, cats, overrides };
   if (!rows.length) {
     for (const id of ['invoices', 'months', 'charts', 'summary', 'subs']) $(id).innerHTML = '';
+    selectedMonth = null; monthChosen = false; // sem dados: o próximo carregamento volta ao padrão
     return;
   }
 
@@ -205,12 +207,15 @@ async function render() {
   // Histórico por mês (mês da fatura): clicar num mês filtra as categorias abaixo
   const invById = new Map(live.map(i => [i.id, i]));
   const months = monthlyTotals(rows, live);
-  if (selectedMonth && !months.some(m => m.month === selectedMonth)) selectedMonth = null;
+  const today = new Date(), curMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  // Padrão: mês atual (ou o mais recente com fatura) já selecionado; "Todos os meses" continua a um toque
+  if (!monthChosen && months.length) { selectedMonth = pickDefaultMonth(months, `${curMonth}-01`); monthChosen = true; }
+  if (selectedMonth && !months.some(m => m.month === selectedMonth)) selectedMonth = pickDefaultMonth(months, `${curMonth}-01`);
   const maxMonth = Math.max(...months.map(m => Math.abs(m.total)), 1);
   $('months').innerHTML = months.length > 1 || selectedMonth
     ? `<div class="card"><h3 class="md-typescale-title-medium">Histórico por mês</h3><div class="month-list">` +
       `<button class="month" type="button" data-month="" aria-pressed="${!selectedMonth}"><small>Todos os meses</small><b>${brl(months.reduce((a, m) => a + m.total, 0))}</b><span class="bar"><i style="width:100%"></i></span></button>` +
-      months.map(m => `<button class="month" type="button" data-month="${m.month}" aria-pressed="${m.month === selectedMonth}"><small>${monthLabel(m.month + '-01')}</small><b>${brl(m.total)}</b><span class="bar"><i style="width:${(Math.abs(m.total) / maxMonth * 100).toFixed(1)}%"></i></span></button>`).join('') +
+      months.map(m => `<button class="month${m.month === curMonth ? ' current' : ''}" type="button" data-month="${m.month}" aria-pressed="${m.month === selectedMonth}"><small>${monthLabel(m.month + '-01')}${m.month === curMonth ? ' · atual' : ''}</small><b>${brl(m.total)}</b><span class="bar"><i style="width:${(Math.abs(m.total) / maxMonth * 100).toFixed(1)}%"></i></span></button>`).join('') +
       `</div></div>`
     : '';
   const shown = selectedMonth ? rows.filter(r => monthOfRow(r, invById) === selectedMonth) : rows;
@@ -412,6 +417,7 @@ $('charts').addEventListener('click', ev => {
   const g = ev.target.closest('.bar-col');
   if (!g) return;
   selectedMonth = selectedMonth === g.dataset.month ? null : g.dataset.month;
+  monthChosen = true;
   selectedId = null;
   render();
 });
@@ -423,6 +429,7 @@ $('months').addEventListener('click', ev => {
   const b = ev.target.closest('.month');
   if (!b) return;
   selectedMonth = b.dataset.month || null;
+  monthChosen = true;
   selectedId = null;
   render();
 });
