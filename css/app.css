@@ -165,3 +165,19 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 .month.current small { color: var(--md-sys-color-primary); font-weight: 500; }
 .brand-full { font-weight: 500; font-size: .72em; letter-spacing: 0; }
 @media (max-width: 859px) { .brand-full { display: none; } }
+
+/* Desktop: os dois gráficos lado a lado */
+.charts .card { min-width: 0; }
+.charts .donut .legend { max-width: 300px; }
+.chart-svg { margin: 0 auto; }
+@media (min-width: 860px) {
+  .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .charts > .card:only-child { grid-column: 1 / -1; }
+  .charts .donut { flex-direction: column; align-items: stretch; gap: 16px; }
+  .charts .donut .legend { max-width: none; }
+}
+/* Legenda da pizza: cor | nome | % colados, em colunas alinhadas */
+.donut .legend { grid-template-columns: 12px auto auto; justify-content: start; align-items: center; gap: 6px 10px; flex: none; }
+.donut .legend li { display: contents; }
+.donut .legend span { flex: none; }
+.donut .legend b { font-weight: 500; text-align: right; }
