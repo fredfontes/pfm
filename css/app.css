@@ -198,3 +198,7 @@ main > * { min-width: 0; }
 .donut .leg.hl span, .donut .leg.hl b { font-weight: 700; }
 .donut .leg:focus-visible { outline: 2px solid var(--md-sys-color-primary); }
 @media (prefers-reduced-motion: reduce) { .slice { transition: none; } }
+
+/* Valor gasto da categoria selecionada: abaixo do nome, alinhado ao texto, menor e mais fino */
+.donut .leg-val { display: none; grid-column: 2 / -1; margin-top: -4px; font-size: 12px; font-weight: 300; color: #44474e; }
+.donut .leg.sel .leg-val { display: block; }

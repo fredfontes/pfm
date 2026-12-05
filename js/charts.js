@@ -3,6 +3,7 @@ import { monthOfRow, monthLabel } from './report.js';
 
 const round2 = n => Math.round(n * 100) / 100;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const brlFull = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const brlShort = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
 // Gasto por categoria em cada mês (só valores positivos entram), meses do mais antigo ao mais recente.
@@ -82,7 +83,7 @@ export function donutHtml(items, cats, centerLabel) {
     `<text x="100" y="94" text-anchor="middle" class="donut-lbl">${esc(centerLabel)}</text><text x="100" y="116" text-anchor="middle" class="donut-tot">${esc(brlShort(sum))}</text></svg>`;
   const legend = list.map(it => {
     const c = cats[it.cat] || { name: it.cat, color: '#80868b' };
-    return `<li class="leg" data-cat="${esc(it.cat)}" tabindex="0"><i style="background:${esc(c.color)}"></i><span>${esc(c.name)}</span><b>${(it.total / sum * 100).toFixed(0)}%</b></li>`;
+    return `<li class="leg" data-cat="${esc(it.cat)}" tabindex="0"><i style="background:${esc(c.color)}"></i><span>${esc(c.name)}</span><b>${(it.total / sum * 100).toFixed(0)}%</b><small class="leg-val">${esc(brlFull(it.total))}</small></li>`;
   }).join('');
   return `<div class="donut">${svg}<ul class="legend">${legend}</ul></div>`;
 }

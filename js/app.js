@@ -226,6 +226,7 @@ async function render() {
   const pieLabel = selectedMonth ? monthLabel(selectedMonth + '-01') : 'todos os meses';
   const pie = groupByCategory(pieRows).groups.map(g => ({ cat: g.cat, total: g.total }));
   const evo = categoryByMonth(rows, live);
+  sliceHover = null; sliceSel = null;
   $('charts').innerHTML =
     (pie.length ? `<div class="card"><h3 class="md-typescale-title-medium">Categorias em ${pieLabel}</h3>${donutHtml(pie, catById, selectedMonth ? pieLabel : 'Todos')}</div>` : '') +
     (evo.months.length > 1 ? `<div class="card"><h3 class="md-typescale-title-medium">Evolução por categoria</h3><div class="chart-scroll">${stackedBarsSvg(evo, catById, selectedMonth)}</div>${legendHtml(evo.series, catById)}</div>` : '');
@@ -421,29 +422,38 @@ $('charts').addEventListener('click', ev => {
   selectedId = null;
   render();
 });
-// Destaque da fatia da pizza: mouse = passar por cima da categoria; toque = tocar na categoria (ou na fatia)
-function highlightSlice(cat) {
+// Pizza: passar o mouse (ou foco) destaca a fatia; clicar/tocar na categoria ou na fatia a seleciona e mostra o valor gasto dela
+let sliceHover = null, sliceSel = null;
+function paintSlice() {
   const svg = document.querySelector('#charts .donut-svg');
   if (!svg) return;
   const g = svg.querySelector('.slices');
-  document.querySelectorAll('#charts .slice.hl, #charts .leg.hl').forEach(e => e.classList.remove('hl'));
+  document.querySelectorAll('#charts .slice.hl, #charts .leg.hl, #charts .leg.sel').forEach(e => e.classList.remove('hl', 'sel'));
   [...g.children].sort((a, b) => a.dataset.i - b.dataset.i).forEach(e => g.appendChild(e)); // devolve a ordem original
-  if (!cat) return;
-  const sl = [...g.children].find(e => e.dataset.cat === cat);
+  const cat = sliceHover || sliceSel;
+  document.querySelectorAll('#charts .leg').forEach(l => {
+    if (cat && l.dataset.cat === cat) l.classList.add('hl');
+    if (sliceSel && l.dataset.cat === sliceSel) l.classList.add('sel');
+  });
+  const sl = cat && [...g.children].find(e => e.dataset.cat === cat);
   if (sl) { sl.classList.add('hl'); g.appendChild(sl); } // por cima das outras
-  const lg = [...document.querySelectorAll('#charts .leg')].find(e => e.dataset.cat === cat);
-  if (lg) lg.classList.add('hl');
 }
 const canHover = matchMedia('(hover: hover)');
-$('charts').addEventListener('mouseover', ev => { if (!canHover.matches) return; const t = ev.target.closest('.leg, .slice'); if (t) highlightSlice(t.dataset.cat); });
-$('charts').addEventListener('mouseout', ev => { if (!canHover.matches) return; if (ev.target.closest('.leg, .slice') && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.leg, .slice'))) highlightSlice(null); });
-$('charts').addEventListener('focusin', ev => { const t = ev.target.closest('.leg'); if (t) highlightSlice(t.dataset.cat); });
-$('charts').addEventListener('focusout', ev => { if (ev.target.closest('.leg')) highlightSlice(null); });
+const sliceTarget = ev => ev.target.closest('.leg, .slice');
+$('charts').addEventListener('mouseover', ev => { const t = sliceTarget(ev); if (canHover.matches && t) { sliceHover = t.dataset.cat; paintSlice(); } });
+$('charts').addEventListener('mouseout', ev => { const t = sliceTarget(ev); if (canHover.matches && t && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.leg, .slice'))) { sliceHover = null; paintSlice(); } });
+$('charts').addEventListener('focusin', ev => { const t = ev.target.closest('.leg'); if (t) { sliceHover = t.dataset.cat; paintSlice(); } });
+$('charts').addEventListener('focusout', ev => { if (ev.target.closest('.leg')) { sliceHover = null; paintSlice(); } });
 $('charts').addEventListener('click', ev => {
-  if (canHover.matches) return;
-  const t = ev.target.closest('.leg, .slice');
-  if (!t) { highlightSlice(null); return; }
-  highlightSlice(t.classList.contains('hl') ? null : t.dataset.cat);
+  const t = sliceTarget(ev);
+  if (t) sliceSel = sliceSel === t.dataset.cat ? null : t.dataset.cat;
+  else if (!ev.target.closest('.bar-col')) sliceSel = null;
+  else return;
+  paintSlice();
+});
+$('charts').addEventListener('keydown', ev => {
+  const t = ev.target.closest('.leg');
+  if (t && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); t.click(); }
 });
 $('charts').addEventListener('keydown', ev => {
   const g = ev.target.closest('.bar-col');
