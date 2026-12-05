@@ -189,3 +189,12 @@ main > * { min-width: 0; }
 @media (max-width: 859px) {
   .donut .legend { grid-template-columns: 12px 1fr auto; width: 100%; flex: 1 1 100%; }
 }
+
+/* Destaque da fatia (hover no desktop, toque no celular) */
+.slice { transition: transform .15s ease, opacity .15s ease; transform-origin: 100px 100px; cursor: pointer; }
+.slices:has(.hl) .slice:not(.hl) { opacity: .55; }
+.slice.hl { transform: scale(1.07); }
+.donut .leg { cursor: pointer; border-radius: 6px; }
+.donut .leg.hl span, .donut .leg.hl b { font-weight: 700; }
+.donut .leg:focus-visible { outline: 2px solid var(--md-sys-color-primary); }
+@media (prefers-reduced-motion: reduce) { .slice { transition: none; } }

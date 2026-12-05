@@ -421,6 +421,30 @@ $('charts').addEventListener('click', ev => {
   selectedId = null;
   render();
 });
+// Destaque da fatia da pizza: mouse = passar por cima da categoria; toque = tocar na categoria (ou na fatia)
+function highlightSlice(cat) {
+  const svg = document.querySelector('#charts .donut-svg');
+  if (!svg) return;
+  const g = svg.querySelector('.slices');
+  document.querySelectorAll('#charts .slice.hl, #charts .leg.hl').forEach(e => e.classList.remove('hl'));
+  [...g.children].sort((a, b) => a.dataset.i - b.dataset.i).forEach(e => g.appendChild(e)); // devolve a ordem original
+  if (!cat) return;
+  const sl = [...g.children].find(e => e.dataset.cat === cat);
+  if (sl) { sl.classList.add('hl'); g.appendChild(sl); } // por cima das outras
+  const lg = [...document.querySelectorAll('#charts .leg')].find(e => e.dataset.cat === cat);
+  if (lg) lg.classList.add('hl');
+}
+const canHover = matchMedia('(hover: hover)');
+$('charts').addEventListener('mouseover', ev => { if (!canHover.matches) return; const t = ev.target.closest('.leg, .slice'); if (t) highlightSlice(t.dataset.cat); });
+$('charts').addEventListener('mouseout', ev => { if (!canHover.matches) return; if (ev.target.closest('.leg, .slice') && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.leg, .slice'))) highlightSlice(null); });
+$('charts').addEventListener('focusin', ev => { const t = ev.target.closest('.leg'); if (t) highlightSlice(t.dataset.cat); });
+$('charts').addEventListener('focusout', ev => { if (ev.target.closest('.leg')) highlightSlice(null); });
+$('charts').addEventListener('click', ev => {
+  if (canHover.matches) return;
+  const t = ev.target.closest('.leg, .slice');
+  if (!t) { highlightSlice(null); return; }
+  highlightSlice(t.classList.contains('hl') ? null : t.dataset.cat);
+});
 $('charts').addEventListener('keydown', ev => {
   const g = ev.target.closest('.bar-col');
   if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
