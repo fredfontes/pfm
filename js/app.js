@@ -7,6 +7,7 @@ import { brandFor } from './brands.js';
 import { categorizeAll, groupByCategory, invoiceStats, invoiceLabel, fmtDate, monthLabel, monthlyTotals, monthOfRow } from './report.js';
 import { VERSION } from './version.js';
 import { sumRows } from './normalize.js';
+import { categoryByMonth, stackedBarsSvg, donutHtml, legendHtml } from './charts.js';
 import { overrideKey, applyOverrides, buildOverride, mergeOverrides, allCategoryList, makeCategory, findCategoryByName } from './overrides.js';
 
 const $ = id => document.getElementById(id);
@@ -188,7 +189,7 @@ async function render() {
   const rows = applyOverrides(categorized, overrides, new Set(cats.map(c => c.id)));
   view = { rows, cats, overrides };
   if (!rows.length) {
-    for (const id of ['invoices', 'months', 'summary', 'subs']) $(id).innerHTML = '';
+    for (const id of ['invoices', 'months', 'charts', 'summary', 'subs']) $(id).innerHTML = '';
     return;
   }
 
@@ -214,6 +215,15 @@ async function render() {
     : '';
   const shown = selectedMonth ? rows.filter(r => monthOfRow(r, invById) === selectedMonth) : rows;
   const { groups, grand, net } = groupByCategory(shown);
+
+  // Gráficos: rosca do mês escolhido (ou do mais recente) e evolução por categoria
+  const pieMonth = selectedMonth || (months[0] && months[0].month);
+  const pieRows = pieMonth ? rows.filter(r => monthOfRow(r, invById) === pieMonth) : rows;
+  const pie = groupByCategory(pieRows).groups.map(g => ({ cat: g.cat, total: g.total }));
+  const evo = categoryByMonth(rows, live);
+  $('charts').innerHTML =
+    (pie.length ? `<div class="card"><h3 class="md-typescale-title-medium">Categorias em ${pieMonth ? monthLabel(pieMonth + '-01') : 'todo o período'}${!selectedMonth && months.length > 1 ? ' (mês mais recente)' : ''}</h3>${donutHtml(pie, catById, pieMonth ? monthLabel(pieMonth + '-01') : 'Total')}</div>` : '') +
+    (evo.months.length > 1 ? `<div class="card"><h3 class="md-typescale-title-medium">Evolução por categoria</h3><div class="chart-scroll">${stackedBarsSvg(evo, catById, selectedMonth)}</div>${legendHtml(evo.series, catById)}</div>` : '');
 
   // Total acumulado + categorias expansíveis
   $('summary').innerHTML =
@@ -398,6 +408,17 @@ function selectRow(el) {
     if (b) b.tabIndex = on ? 0 : -1;
   });
 }
+$('charts').addEventListener('click', ev => {
+  const g = ev.target.closest('.bar-col');
+  if (!g) return;
+  selectedMonth = selectedMonth === g.dataset.month ? null : g.dataset.month;
+  selectedId = null;
+  render();
+});
+$('charts').addEventListener('keydown', ev => {
+  const g = ev.target.closest('.bar-col');
+  if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+});
 $('months').addEventListener('click', ev => {
   const b = ev.target.closest('.month');
   if (!b) return;

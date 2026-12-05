@@ -499,5 +499,22 @@ eq([isPasswordError({ name: 'PasswordException', code: 1 }), isPasswordError(new
   eq(monthlyTotals([], []), [], 'monthlyTotals vazio');
 }
 
+// Gráficos
+{
+  const { categoryByMonth, donutHtml, stackedBarsSvg } = await import('../js/charts.js');
+  const invs = [{ id: 'a', refDate: '2026-10-10' }, { id: 'b', refDate: '2026-11-10' }];
+  const rows = [{ invoiceId: 'a', cat: 'compras', amount: 100 }, { invoiceId: 'a', cat: 'lazer', amount: 40 },
+    { invoiceId: 'b', cat: 'compras', amount: 60 }, { invoiceId: 'b', cat: 'lazer', amount: -5 }];
+  const e = categoryByMonth(rows, invs);
+  eq(e.months, ['2026-10', '2026-11'], 'categoryByMonth: meses em ordem cronológica');
+  eq(e.series.map(s => [s.cat, s.values]), [['compras', [100, 60]], ['lazer', [40, 0]]], 'categoryByMonth: séries por categoria (estorno não entra)');
+  const cats = { compras: { name: 'Compras', color: '#a142f4' }, lazer: { name: 'Lazer', color: '#f9ab00' } };
+  eq(/<svg/.test(stackedBarsSvg(e, cats, '2026-11')) && (stackedBarsSvg(e, cats).match(/class="bar-col/g) || []).length === 2, true, 'stackedBarsSvg: uma coluna por mês');
+  const d = donutHtml([{ cat: 'compras', total: 75 }, { cat: 'lazer', total: 25 }], cats, 'nov/2026');
+  eq([/75%/.test(d), /25%/.test(d), (d.match(/<path/g) || []).length], [true, true, 2], 'donutHtml: legenda e 2 fatias');
+  eq(/<circle/.test(donutHtml([{ cat: 'compras', total: 10 }], cats, 'x')), true, 'donutHtml: categoria única vira anel completo');
+  eq(donutHtml([], cats, 'x'), '', 'donutHtml vazio');
+}
+
 console.log(failed ? `\n${failed} teste(s) falharam` : '\nTodos os testes passaram');
 process.exit(failed ? 1 : 0);

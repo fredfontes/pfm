@@ -7,7 +7,7 @@ Tudo roda no navegador: nenhum arquivo é enviado a servidor. Os dados ficam no 
 - App estático (GitHub Pages), instalável como PWA
 - Material 3 (Material Web via esm.run)
 - Detecção automática do tipo de arquivo e do banco
-- Versão atual: 0.19
+- Versão atual: 0.20
 
 ## Suporte por banco
 
@@ -91,3 +91,9 @@ A barra de título mostra o ícone do app (celular) ou ícone + "PFM" (computado
 Com faturas de mais de um mês, aparece o "Histórico por mês": um cartão por mês (mês da fatura) com o total e uma barra.
 Clique num mês para ver só as categorias e lançamentos dele; "Todos os meses" volta ao acumulado. Cada fatura nova entra
 no histórico sozinha e, com o backup, ele segue com você (sem limite de meses).
+
+## Gráficos (0.20)
+
+- **Pizza (rosca) do mês:** categorias do mês escolhido, ou do mais recente quando nenhum está escolhido.
+- **Evolução por categoria:** barras empilhadas, uma coluna por mês; clicar numa coluna filtra o mês.
+Os gráficos são SVG desenhados pelo próprio app (sem biblioteca), então funcionam offline.
