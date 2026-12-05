@@ -7,7 +7,7 @@ Tudo roda no navegador: nenhum arquivo é enviado a servidor. Os dados ficam no 
 - App estático (GitHub Pages), instalável como PWA
 - Material 3 (Material Web via esm.run)
 - Detecção automática do tipo de arquivo e do banco
-- Versão atual: 0.18
+- Versão atual: 0.19
 
 ## Suporte por banco
 
@@ -85,3 +85,9 @@ mesmo nome. As edições entram no backup (versão 3). `data/defaults.json` traz
 ## Marca e fonte
 
 A barra de título mostra o ícone do app (celular) ou ícone + "PFM" (computador). O nome usa Poppins Bold (Google Fonts, licença OFL), guardada em `fonts/` para funcionar sem internet.
+
+## Histórico por mês (0.19)
+
+Com faturas de mais de um mês, aparece o "Histórico por mês": um cartão por mês (mês da fatura) com o total e uma barra.
+Clique num mês para ver só as categorias e lançamentos dele; "Todos os meses" volta ao acumulado. Cada fatura nova entra
+no histórico sozinha e, com o backup, ele segue com você (sem limite de meses).

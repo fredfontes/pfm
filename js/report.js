@@ -52,3 +52,26 @@ export function invoiceStats(tx) {
 
 // Texto da pílula: 'Nubank · out/2026'
 export const invoiceLabel = inv => [inv.bank, monthLabel(inv.refDate)].filter(Boolean).join(' · ');
+
+// Mês de competência de um lançamento: o da fatura (refDate) quando há; senão o mês da própria data.
+// (Parcelas trazem a data da compra original, por isso o mês da fatura é o que conta para o histórico.)
+export function monthOfRow(r, invById) {
+  const inv = r.invoiceId && invById ? invById.get(r.invoiceId) : null;
+  const iso = (inv && inv.refDate) || r.date || '';
+  return /^\d{4}-\d{2}/.test(iso) ? iso.slice(0, 7) : '';
+}
+
+// [{ month: '2026-10', total, count }] do mais recente para o mais antigo. Cresce sozinho a cada fatura nova.
+export function monthlyTotals(rows, invoices = []) {
+  const invById = new Map(invoices.map(i => [i.id, i]));
+  const m = new Map();
+  for (const r of rows) {
+    const k = monthOfRow(r, invById);
+    if (!k) continue;
+    const g = m.get(k) || { month: k, total: 0, count: 0 };
+    g.total += r.amount;
+    g.count += 1;
+    m.set(k, g);
+  }
+  return [...m.values()].map(g => ({ ...g, total: round2(g.total) })).sort((a, b) => b.month.localeCompare(a.month));
+}

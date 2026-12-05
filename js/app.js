@@ -4,7 +4,7 @@ import { extractPages, pagesToText, hasText, ocrPages, isPasswordError } from '.
 import { detectSubscriptions, CATEGORIES } from './categories.js';
 import { saveTx, allTx, allRules, allInvoices, saveInvoice, deleteInvoice, clearAll, exportBackup, importBackup, allOverrides, saveOverride, deleteOverride, allCategories, saveCategory } from './db.js';
 import { brandFor } from './brands.js';
-import { categorizeAll, groupByCategory, invoiceStats, invoiceLabel, fmtDate } from './report.js';
+import { categorizeAll, groupByCategory, invoiceStats, invoiceLabel, fmtDate, monthLabel, monthlyTotals, monthOfRow } from './report.js';
 import { VERSION } from './version.js';
 import { sumRows } from './normalize.js';
 import { overrideKey, applyOverrides, buildOverride, mergeOverrides, allCategoryList, makeCategory, findCategoryByName } from './overrides.js';
@@ -16,6 +16,7 @@ let catById = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 // Estado da tela: lançamentos já com edições aplicadas, lista de categorias e edições (para o modal)
 let view = { rows: [], cats: CATEGORIES, overrides: new Map() };
 let selectedId = null;
+let selectedMonth = null; // 'YYYY-MM' ou null = todos os meses
 
 // Padrões que acompanham o projeto (data/defaults.json): edições e categorias; as da pessoa vencem.
 let defaultsPromise;
@@ -187,7 +188,7 @@ async function render() {
   const rows = applyOverrides(categorized, overrides, new Set(cats.map(c => c.id)));
   view = { rows, cats, overrides };
   if (!rows.length) {
-    for (const id of ['invoices', 'summary', 'subs']) $(id).innerHTML = '';
+    for (const id of ['invoices', 'months', 'summary', 'subs']) $(id).innerHTML = '';
     return;
   }
 
@@ -200,13 +201,25 @@ async function render() {
       `<button class="pill-x" data-del="${escapeHtml(inv.id)}" aria-label="Remover fatura ${escapeHtml(invoiceLabel(inv))}">&times;</button></span>`;
   }).join('');
 
-  const { groups, grand, net } = groupByCategory(rows);
+  // Histórico por mês (mês da fatura): clicar num mês filtra as categorias abaixo
+  const invById = new Map(live.map(i => [i.id, i]));
+  const months = monthlyTotals(rows, live);
+  if (selectedMonth && !months.some(m => m.month === selectedMonth)) selectedMonth = null;
+  const maxMonth = Math.max(...months.map(m => Math.abs(m.total)), 1);
+  $('months').innerHTML = months.length > 1 || selectedMonth
+    ? `<div class="card"><h3 class="md-typescale-title-medium">Histórico por mês</h3><div class="month-list">` +
+      `<button class="month" type="button" data-month="" aria-pressed="${!selectedMonth}"><small>Todos os meses</small><b>${brl(months.reduce((a, m) => a + m.total, 0))}</b><span class="bar"><i style="width:100%"></i></span></button>` +
+      months.map(m => `<button class="month" type="button" data-month="${m.month}" aria-pressed="${m.month === selectedMonth}"><small>${monthLabel(m.month + '-01')}</small><b>${brl(m.total)}</b><span class="bar"><i style="width:${(Math.abs(m.total) / maxMonth * 100).toFixed(1)}%"></i></span></button>`).join('') +
+      `</div></div>`
+    : '';
+  const shown = selectedMonth ? rows.filter(r => monthOfRow(r, invById) === selectedMonth) : rows;
+  const { groups, grand, net } = groupByCategory(shown);
 
   // Total acumulado + categorias expansíveis
   $('summary').innerHTML =
-    `<div class="card total"><div class="md-typescale-label-large">Total acumulado</div>` +
+    `<div class="card total"><div class="md-typescale-label-large">${selectedMonth ? `Total de ${monthLabel(selectedMonth + '-01')}` : 'Total acumulado'}</div>` +
     `<div class="md-typescale-display-small">${brl(net)}</div>` +
-    `<div class="md-typescale-body-small muted">${live.length} ${live.length === 1 ? 'fatura' : 'faturas'} · ${rows.length} lançamentos</div></div>` +
+    `<div class="md-typescale-body-small muted">${selectedMonth ? '' : `${live.length} ${live.length === 1 ? 'fatura' : 'faturas'} · `}${shown.length} lançamentos</div></div>` +
     `<div class="card cats"><h3 class="md-typescale-title-medium">Gastos por categoria</h3>` +
     groups.map(g => {
       const c = catById[g.cat];
@@ -385,6 +398,13 @@ function selectRow(el) {
     if (b) b.tabIndex = on ? 0 : -1;
   });
 }
+$('months').addEventListener('click', ev => {
+  const b = ev.target.closest('.month');
+  if (!b) return;
+  selectedMonth = b.dataset.month || null;
+  selectedId = null;
+  render();
+});
 $('summary').addEventListener('click', ev => {
   const row = ev.target.closest('.tx[data-id]');
   if (!row) return;

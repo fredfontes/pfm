@@ -1,5 +1,6 @@
 // Testes rápidos, sem dependências: node tests/run.mjs
 // Todas as faturas aqui são SINTÉTICAS (dados inventados). Nunca coloque fatura real neste repositório.
+import { monthlyTotals } from '../js/report.js';
 import { overrideKey, applyOverrides, buildOverride, mergeOverrides, allCategoryList, makeCategory, findCategoryByName } from '../js/overrides.js';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
@@ -487,6 +488,15 @@ eq([isPasswordError({ name: 'PasswordException', code: 1 }), isPasswordError(new
   const p2 = pg(['Santander', 'Total a Pagar Vencimento', 'R$ 100,00 16/11/2026', 'Detalhamente da Fatura', '05/11 LOJA TESTE 100,00']);
   const r2 = await parseFile({ kind: 'pdf', pages: p2, text: pagesToText(p2) });
   eq([r2.bank, r2.rows.length], ['Santander', 1], 'Santander: título com erro de OCR');
+}
+
+// Histórico por mês: vale o mês da fatura (parcela antiga não vai para o passado)
+{
+  const invs = [{ id: 'a', refDate: '2026-10-10' }, { id: 'b', refDate: '2026-11-10' }];
+  const rows = [{ invoiceId: 'a', date: '2026-09-20', amount: 100 }, { invoiceId: 'a', date: '2026-10-02', amount: 50.5 },
+    { invoiceId: 'b', date: '2026-06-01', amount: 30 }, { invoiceId: 'b', date: '2026-11-03', amount: -10 }, { date: '2026-08-15', amount: 7 }];
+  eq(monthlyTotals(rows, invs), [{ month: '2026-11', total: 20, count: 2 }, { month: '2026-10', total: 150.5, count: 2 }, { month: '2026-08', total: 7, count: 1 }], 'monthlyTotals por mês da fatura, mais recente primeiro');
+  eq(monthlyTotals([], []), [], 'monthlyTotals vazio');
 }
 
 console.log(failed ? `\n${failed} teste(s) falharam` : '\nTodos os testes passaram');
