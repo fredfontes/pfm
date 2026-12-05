@@ -169,12 +169,12 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 /* Desktop: os dois gráficos lado a lado */
 .charts .card { min-width: 0; }
 .charts .donut .legend { max-width: 300px; }
-.chart-svg { margin: 0 auto; }
+.chart-svg { margin: 0; }
 @media (min-width: 860px) {
   .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
   .charts > .card:only-child { grid-column: 1 / -1; }
-  .charts .donut { flex-direction: column; align-items: stretch; gap: 16px; }
-  .charts .donut .legend { max-width: none; }
+  .charts .donut { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 16px 24px; }
+  .charts .donut-svg { margin: 0; width: 190px; height: 190px; }
 }
 /* Legenda da pizza: cor | nome | % colados, em colunas alinhadas */
 .donut .legend { grid-template-columns: 12px auto auto; justify-content: start; align-items: center; gap: 6px 10px; flex: none; }
