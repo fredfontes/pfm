@@ -546,19 +546,25 @@ const isInstalled = () => window.matchMedia('(display-mode: standalone)').matche
   || window.matchMedia('(display-mode: window-controls-overlay)').matches
   || window.matchMedia('(display-mode: minimal-ui)').matches
   || navigator.standalone === true;
+const FLAG = 'pfm.installed';
+const getFlag = () => { try { return localStorage.getItem(FLAG) === '1'; } catch { return false; } };
+const setFlag = () => { try { localStorage.setItem(FLAG, '1'); } catch {} };
 const hideInstall = () => { deferredPrompt = null; $('install').setAttribute('hidden', ''); };
-if (isInstalled()) hideInstall();
-else if (navigator.getInstalledRelatedApps) {
-  // Instalado, mas aberto numa aba do navegador: troca "Instalar app" por "Abrir app"
-  navigator.getInstalledRelatedApps().then(apps => {
-    if (!apps.length) return;
-    installedElsewhere = true;
-    deferredPrompt = null;
-    $('install').textContent = t('ui.openApp');
-    $('install').removeAttribute('hidden');
-  }).catch(() => {});
+const showOpen = () => {
+  installedElsewhere = true;
+  deferredPrompt = null;
+  $('install').textContent = t('ui.openApp');
+  $('install').removeAttribute('hidden');
+};
+// Lembra que o app já foi instalado (o Chrome pode voltar a disparar o evento de instalação ao recarregar)
+if (isInstalled()) { setFlag(); hideInstall(); }
+else {
+  if (getFlag()) showOpen();
+  if (navigator.getInstalledRelatedApps) {
+    navigator.getInstalledRelatedApps().then(apps => { if (apps.length) { setFlag(); showOpen(); } }).catch(() => {});
+  }
 }
-window.addEventListener('appinstalled', hideInstall);
+window.addEventListener('appinstalled', () => { setFlag(); hideInstall(); });
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   if (isInstalled() || installedElsewhere) return;
