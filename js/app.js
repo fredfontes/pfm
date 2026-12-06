@@ -546,14 +546,24 @@ const isInstalled = () => window.matchMedia('(display-mode: standalone)').matche
   || window.matchMedia('(display-mode: minimal-ui)').matches
   || navigator.standalone === true;
 const hideInstall = () => { deferredPrompt = null; $('install').setAttribute('hidden', ''); };
-// O evento beforeinstallprompt é o sinal confiável do Chrome de que o app NÃO está instalado:
-// só ele mostra o botão. Rodando como PWA (standalone) ou logo após instalar, o botão fica escondido.
-try { localStorage.removeItem('pfm.installed'); } catch {} // marca usada na 0.36, que ficava presa após desinstalar
-if (isInstalled()) hideInstall();
-window.addEventListener('appinstalled', hideInstall);
+// O navegador responde se o app está instalado via getInstalledRelatedApps (precisa de
+// related_applications no manifest). Se confirmar, o botão fica escondido; senão, vale o evento
+// beforeinstallprompt. Rodando como PWA (standalone) também fica escondido.
+let confirmedInstalled = false;
+try { localStorage.removeItem('pfm.installed'); } catch {} // marca usada na 0.36
+const checkInstalled = async () => {
+  if (isInstalled()) return true;
+  try {
+    if (navigator.getInstalledRelatedApps) return (await navigator.getInstalledRelatedApps()).length > 0;
+  } catch {}
+  return false;
+};
+if (isInstalled()) { confirmedInstalled = true; hideInstall(); }
+checkInstalled().then(ok => { if (ok) { confirmedInstalled = true; hideInstall(); } });
+window.addEventListener('appinstalled', () => { confirmedInstalled = true; hideInstall(); });
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
-  if (isInstalled()) return;
+  if (confirmedInstalled || isInstalled()) return;
   deferredPrompt = e;
   $('install').removeAttribute('hidden');
 });
