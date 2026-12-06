@@ -560,6 +560,18 @@ const checkInstalled = async () => {
 };
 if (isInstalled()) { confirmedInstalled = true; hideInstall(); }
 checkInstalled().then(ok => { if (ok) { confirmedInstalled = true; hideInstall(); } });
+// Diagnóstico: abrir o site com ?debug mostra o que o navegador respondeu
+const dbg = new URLSearchParams(location.search).has('debug');
+const dbgLog = async extra => {
+  if (!dbg) return;
+  let el = document.getElementById('dbgInstall');
+  if (!el) { el = document.createElement('pre'); el.id = 'dbgInstall'; el.style.cssText = 'font-size:12px;white-space:pre-wrap;padding:8px 16px;margin:0;background:#fff3cd'; document.body.prepend(el); }
+  let rel = 'indisponível';
+  try { if (navigator.getInstalledRelatedApps) rel = JSON.stringify(await navigator.getInstalledRelatedApps()); } catch (err) { rel = 'erro: ' + err; }
+  el.textContent = `origem: ${location.origin}\nstandalone: ${isInstalled()}\ngetInstalledRelatedApps: ${rel}\nbeforeinstallprompt: ${extra || 'não disparou (ainda)'}`;
+};
+dbgLog();
+window.addEventListener('beforeinstallprompt', () => dbgLog('disparou'));
 window.addEventListener('appinstalled', () => { confirmedInstalled = true; hideInstall(); });
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
