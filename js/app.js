@@ -6,13 +6,21 @@ import { saveTx, allTx, allRules, allInvoices, saveInvoice, deleteInvoice, clear
 import { brandFor } from './brands.js';
 import { categorizeAll, groupByCategory, invoiceStats, invoiceLabel, fmtDate, monthLabel, monthlyTotals, monthOfRow, pickDefaultMonth } from './report.js';
 import { VERSION } from './version.js';
+import { t, brl, lang } from './i18n.js';
 import { sumRows } from './normalize.js';
 import { categoryByMonth, stackedBarsSvg, donutHtml, legendHtml } from './charts.js';
 import { overrideKey, applyOverrides, buildOverride, mergeOverrides, allCategoryList, makeCategory, findCategoryByName } from './overrides.js';
 
 const $ = id => document.getElementById(id);
 $('appVersion').textContent = VERSION;
-const brl = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+// Textos fixos da página no idioma do navegador (data-i18n*, com o português como padrão no HTML)
+(function applyStaticI18n() {
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+  for (const [attr, name] of [['label', 'i18nLabel'], ['aria-label', 'i18nAria'], ['placeholder', 'i18nPlaceholder'], ['title', 'i18nTitle']]) {
+    document.querySelectorAll(`[data-${name.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}]`).forEach(e => e.setAttribute(attr, t(e.dataset[name])));
+  }
+})();
 let catById = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 // Estado da tela: lançamentos já com edições aplicadas, lista de categorias e edições (para o modal)
 let view = { rows: [], cats: CATEGORIES, overrides: new Map() };
@@ -68,10 +76,10 @@ function setLine(line, text, busy = false) {
 function askPassword(fileName, wrong) {
   const dlg = $('pwdDialog');
   const input = $('pwdInput');
-  $('pwdFile').textContent = fileName;
+  $('pwdBody').innerHTML = t('pwd.body', { file: `<strong>${escapeHtml(fileName)}</strong>` });
   input.value = '';
   input.error = !!wrong;
-  input.errorText = wrong ? 'Senha incorreta. Tente de novo.' : '';
+  input.errorText = wrong ? t('pwd.wrong') : '';
   return new Promise(resolve => {
     dlg.addEventListener('closed', () => {
       resolve(dlg.returnValue === 'ok' && input.value ? input.value : null);
@@ -115,27 +123,27 @@ async function handleFiles(files) {
       const hash = await sha256(sniffed.buf || await file.arrayBuffer());
       if (sniffed.kind === 'pdf') {
         const opened = await openPdf(sniffed, file.name);
-        if (!opened) { setLine(line, `${file.name}: PDF protegido por senha; envio cancelado.`); continue; }
+        if (!opened) { setLine(line, t('st.pwdCancelled', { file: file.name })); continue; }
         sniffed.pages = opened.pages;
         sniffed.text = pagesToText(sniffed.pages);
         // Sem texto (PDF só imagem) ou com texto que nenhum banco reconhece (texto corrompido): lê por OCR
         if (!hasText(sniffed.pages) || !pickParser(sniffed)) {
-          setLine(line, `${file.name}: lendo a fatura como imagem (OCR, pode levar cerca de um minuto)...`, true);
+          setLine(line, t('st.ocrStart', { file: file.name }), true);
           const textPages = sniffed.pages;
           try {
-            const progress = (p, n) => setLine(line, `${file.name}: OCR, página ${p} de ${n}...`, true);
+            const progress = (p, n) => setLine(line, t('st.ocrPage', { file: file.name, p, n }), true);
             sniffed.ocr = true;
             sniffed.pages = await ocrPages(sniffed.buf, progress, undefined, opened.password);
             // Faturas em duas colunas (Itaú, Santander): relê em colunas e com mais resolução
             const hint = pickParser({ ...sniffed, text: pagesToText(sniffed.pages) });
             if (hint) sniffed.parser = hint;
             if (hint && hint.ocrSplits) {
-              sniffed.pages = await ocrPages(sniffed.buf, (p, n) => setLine(line, `${file.name}: OCR em colunas, página ${p} de ${n}...`, true), undefined, opened.password, { splits: hint.ocrSplits });
+              sniffed.pages = await ocrPages(sniffed.buf, (p, n) => setLine(line, t('st.ocrCols', { file: file.name, p, n }), true), undefined, opened.password, { splits: hint.ocrSplits });
             }
           } catch (e) {
             console.error(e);
             if (!hasText(textPages)) {
-              setLine(line, `${file.name}: este PDF é uma imagem e o leitor de OCR não carregou (precisa de internet na primeira vez). Tente de novo online.`);
+              setLine(line, t('st.ocrFail', { file: file.name }));
               continue;
             }
             sniffed.ocr = false;
@@ -145,9 +153,9 @@ async function handleFiles(files) {
         sniffed.text = pagesToText(sniffed.pages);
       }
       const { bank, rows, error, meta, notice } = await parseFile(sniffed);
-      if (error) { line.textContent = `${file.name}: ${error}${sniffed.kind === 'pdf' ? ` (${sniffed.pages.length} página(s), ${sniffed.text.length} caracteres lidos${sniffed.ocr ? ', por OCR' : ''})` : ''}`; continue; }
+      if (error) { line.textContent = sniffed.kind === 'pdf' ? t('st.unreadable', { file: file.name, error, pages: sniffed.pages.length, chars: sniffed.text.length, ocr: sniffed.ocr ? t('st.viaOcr') : '' }) : `${file.name}: ${error}`; continue; }
       if (notice && !rows.length) { line.textContent = `${file.name}: ${notice}`; continue; }
-      if (!rows.length) { line.textContent = `${file.name}: não encontrei lançamentos${sniffed.kind === 'pdf' ? ` (banco: ${bank || 'não reconhecido'}; ${sniffed.pages.length} página(s), ${sniffed.text.split('\n').length} linhas lidas${sniffed.ocr ? ' por OCR' : ''})` : ''}.`; continue; }
+      if (!rows.length) { line.textContent = t('st.none', { file: file.name, diag: sniffed.kind === 'pdf' ? t('st.noneDiag', { bank: bank || t('st.unknownBank'), pages: sniffed.pages.length, lines: sniffed.text.split('\n').length, ocr: sniffed.ocr ? t('st.viaOcr') : '' }) : '' }); continue; }
 
       const id = `${slug(bank)}-${hash.slice(0, 12)}`;
       const refDate = (meta && meta.refDate) || rows.reduce((m, r) => (r.date > m ? r.date : m), '');
@@ -156,16 +164,16 @@ async function handleFiles(files) {
         id, bank, refDate, count: rows.length, total: sumRows(rows),
         statedTotal: meta?.statedTotal ?? null, importedAt: new Date().toISOString(),
       });
-      let msg = `${file.name}: ${rows.length} lançamentos de ${bank}.`;
+      let msg = t('st.ok', { file: file.name, n: rows.length, bank });
       if (meta && meta.ok === false) {
-        msg += ` Atenção: a soma lida (${brl(meta.sum)}) difere do total da fatura (${brl(meta.statedTotal)}). Confira os lançamentos.`;
+        msg += t('st.mismatch', { sum: brl(meta.sum), total: brl(meta.statedTotal) });
       }
       line.textContent = msg;
     } catch (e) {
       console.error(e);
       line.textContent = e && e.name === 'PasswordException'
-        ? `${file.name}: este PDF está protegido por senha. Abra, remova a senha e envie de novo.`
-        : `${file.name}: erro ao ler o arquivo.`;
+        ? t('st.pwdPdf', { file: file.name })
+        : t('st.readErr', { file: file.name });
     }
   }
   render();
@@ -198,10 +206,10 @@ async function render() {
   // Pílulas
   $('invoices').innerHTML = live.map(inv => {
     const st = stats.get(inv.id);
-    const tip = `${st.count} lançamentos` + (inv.statedTotal != null ? ` · total da fatura ${brl(inv.statedTotal)}` : '');
+    const tip = t('inv.tip', { n: st.count }) + (inv.statedTotal != null ? t('inv.tipTotal', { total: brl(inv.statedTotal) }) : '');
     return `<span class="pill" title="${escapeHtml(tip)}"><span class="pill-t">${escapeHtml(invoiceLabel(inv))}</span>` +
       `<span class="pill-v">${brl(st.total)}</span>` +
-      `<button class="pill-x" data-del="${escapeHtml(inv.id)}" aria-label="Remover fatura ${escapeHtml(invoiceLabel(inv))}">&times;</button></span>`;
+      `<button class="pill-x" data-del="${escapeHtml(inv.id)}" aria-label="${escapeHtml(t('inv.removeAria', { label: invoiceLabel(inv) }))}" data-label="${escapeHtml(invoiceLabel(inv))}">&times;</button></span>`;
   }).join('');
 
   // Histórico por mês (mês da fatura): clicar num mês filtra as categorias abaixo
@@ -213,9 +221,9 @@ async function render() {
   if (selectedMonth && !months.some(m => m.month === selectedMonth)) selectedMonth = pickDefaultMonth(months, `${curMonth}-01`);
   const maxMonth = Math.max(...months.map(m => Math.abs(m.total)), 1);
   $('months').innerHTML = months.length > 1 || selectedMonth
-    ? `<div class="card"><h3 class="md-typescale-title-medium">Histórico por mês</h3><div class="month-list">` +
-      `<button class="month" type="button" data-month="" aria-pressed="${!selectedMonth}"><small>Todos os meses</small><b>${brl(months.reduce((a, m) => a + m.total, 0))}</b><span class="bar"><i style="width:100%"></i></span></button>` +
-      months.map(m => `<button class="month${m.month === curMonth ? ' current' : ''}" type="button" data-month="${m.month}" aria-pressed="${m.month === selectedMonth}"><small>${monthLabel(m.month + '-01')}${m.month === curMonth ? ' · atual' : ''}</small><b>${brl(m.total)}</b><span class="bar"><i style="width:${(Math.abs(m.total) / maxMonth * 100).toFixed(1)}%"></i></span></button>`).join('') +
+    ? `<div class="card"><h3 class="md-typescale-title-medium">${t('months.title')}</h3><div class="month-list">` +
+      `<button class="month" type="button" data-month="" aria-pressed="${!selectedMonth}"><small>${t('months.all')}</small><b>${brl(months.reduce((a, m) => a + m.total, 0))}</b><span class="bar"><i style="width:100%"></i></span></button>` +
+      months.map(m => `<button class="month${m.month === curMonth ? ' current' : ''}" type="button" data-month="${m.month}" aria-pressed="${m.month === selectedMonth}"><small>${monthLabel(m.month + '-01')}${m.month === curMonth ? t('months.current') : ''}</small><b>${brl(m.total)}</b><span class="bar"><i style="width:${(Math.abs(m.total) / maxMonth * 100).toFixed(1)}%"></i></span></button>`).join('') +
       `</div></div>`
     : '';
   const shown = selectedMonth ? rows.filter(r => monthOfRow(r, invById) === selectedMonth) : rows;
@@ -223,20 +231,20 @@ async function render() {
 
   // Gráficos: rosca do mês escolhido (ou do mais recente) e evolução por categoria
   const pieRows = selectedMonth ? rows.filter(r => monthOfRow(r, invById) === selectedMonth) : rows;
-  const pieLabel = selectedMonth ? monthLabel(selectedMonth + '-01') : 'todos os meses';
+  const pieLabel = selectedMonth ? monthLabel(selectedMonth + '-01') : t('charts.allPeriod');
   const pie = groupByCategory(pieRows).groups.map(g => ({ cat: g.cat, total: g.total }));
   const evo = categoryByMonth(rows, live);
   sliceHover = null; sliceSel = null;
   $('charts').innerHTML =
-    (pie.length ? `<div class="card"><h3 class="md-typescale-title-medium">Categorias em ${pieLabel}</h3>${donutHtml(pie, catById, selectedMonth ? pieLabel : 'Todos')}</div>` : '') +
-    (evo.months.length > 1 ? `<div class="card"><h3 class="md-typescale-title-medium">Evolução por categoria</h3><div class="chart-scroll">${stackedBarsSvg(evo, catById, selectedMonth)}</div>${legendHtml(evo.series, catById)}</div>` : '');
+    (pie.length ? `<div class="card"><h3 class="md-typescale-title-medium">${t('charts.pie', { label: pieLabel })}</h3>${donutHtml(pie, catById, selectedMonth ? pieLabel : t('charts.all'))}</div>` : '') +
+    (evo.months.length > 1 ? `<div class="card"><h3 class="md-typescale-title-medium">${t('charts.evo')}</h3><div class="chart-scroll">${stackedBarsSvg(evo, catById, selectedMonth)}</div>${legendHtml(evo.series, catById)}</div>` : '');
 
   // Total acumulado + categorias expansíveis
   $('summary').innerHTML =
-    `<div class="card total"><div class="md-typescale-label-large">${selectedMonth ? `Total de ${monthLabel(selectedMonth + '-01')}` : 'Total acumulado'}</div>` +
+    `<div class="card total"><div class="md-typescale-label-large">${selectedMonth ? t('sum.totalOf', { month: monthLabel(selectedMonth + '-01') }) : t('sum.total')}</div>` +
     `<div class="md-typescale-display-small">${brl(net)}</div>` +
-    `<div class="md-typescale-body-small muted">${selectedMonth ? '' : `${live.length} ${live.length === 1 ? 'fatura' : 'faturas'} · `}${shown.length} lançamentos</div></div>` +
-    `<div class="card cats"><h3 class="md-typescale-title-medium">Gastos por categoria</h3>` +
+    `<div class="md-typescale-body-small muted">${selectedMonth ? '' : (live.length === 1 ? t('sum.invoiceOne') : t('sum.invoiceMany', { n: live.length })) + ' · '}${t('sum.count', { n: shown.length })}</div></div>` +
+    `<div class="card cats"><h3 class="md-typescale-title-medium">${t('sum.cats')}</h3>` +
     groups.map(g => {
       const c = catById[g.cat];
       const pct = grand ? g.total / grand * 100 : 0;
@@ -244,18 +252,18 @@ async function render() {
         `<summary><span class="logo logo-cat"><span class="material-symbols-outlined">${c.icon}</span></span>` +
         `<span class="cat-main"><span class="cat-name">${escapeHtml(c.name)}</span><span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span></span>` +
         `<span class="cat-val">${brl(g.total)}<small>${pct.toFixed(0)}% · ${g.items.length}</small></span></summary>` +
-        `<div class="cat-items">` + g.items.map(r => `<div class="tx${r.id === selectedId ? ' selected' : ''}" data-id="${escapeHtml(r.id)}" tabindex="0" role="button" aria-pressed="${r.id === selectedId}">${logoHtml(r.desc, r.cat, r.icon)}<span class="tx-main"><span class="tx-desc"${r.edited ? ` title="Nome original: ${escapeHtml(r.desc)}"` : ''}>${escapeHtml(r.name)}</span>` +
-          `<small>${fmtDate(r.date)}${r.installment ? ` · parcela ${r.installment.n}/${r.installment.total}` : ''} · ${escapeHtml(r.bank)}</small></span>` +
+        `<div class="cat-items">` + g.items.map(r => `<div class="tx${r.id === selectedId ? ' selected' : ''}" data-id="${escapeHtml(r.id)}" tabindex="0" role="button" aria-pressed="${r.id === selectedId}">${logoHtml(r.desc, r.cat, r.icon)}<span class="tx-main"><span class="tx-desc"${r.edited ? ` title="${escapeHtml(t('tx.orig', { name: r.desc }))}"` : ''}>${escapeHtml(r.name)}</span>` +
+          `<small>${fmtDate(r.date)}${r.installment ? ` · ${t('tx.installment', { n: r.installment.n, total: r.installment.total })}` : ''} · ${escapeHtml(r.bank)}</small></span>` +
           `<span class="tx-val${r.amount < 0 ? ' neg' : ''}">${brl(r.amount)}</span>` +
-          `<button class="tx-edit" type="button" tabindex="${r.id === selectedId ? 0 : -1}" aria-label="Editar cobrança"><span class="material-symbols-outlined">edit</span></button></div>`).join('') +
+          `<button class="tx-edit" type="button" tabindex="${r.id === selectedId ? 0 : -1}" aria-label="${t('tx.editAria')}"><span class="material-symbols-outlined">edit</span></button></div>`).join('') +
         `</div></details>`;
     }).join('') + '</div>';
 
   // Assinaturas detectadas
   const subs = detectSubscriptions(categorized);
   $('subs').innerHTML = subs.length
-    ? `<div class="card"><h3 class="md-typescale-title-medium">Assinaturas detectadas: ${brl(subs.reduce((s, x) => s + x.monthly, 0))}/mês</h3>` +
-      subs.map(s => { const o = overrides.get(overrideKey(s.name)); return `<div class="tx">${logoHtml(s.name, 'assinaturas', o && o.icon)}<span class="tx-main"><span class="tx-desc">${escapeHtml((o && o.name) || s.name)}</span><small>${s.months} meses</small></span><span class="tx-val">${brl(s.monthly)}</span></div>`; }).join('') + '</div>'
+    ? `<div class="card"><h3 class="md-typescale-title-medium">${t('subs.title', { total: brl(subs.reduce((s, x) => s + x.monthly, 0)) })}</h3>` +
+      subs.map(s => { const o = overrides.get(overrideKey(s.name)); return `<div class="tx">${logoHtml(s.name, 'assinaturas', o && o.icon)}<span class="tx-main"><span class="tx-desc">${escapeHtml((o && o.name) || s.name)}</span><small>${t('subs.months', { n: s.months })}</small></span><span class="tx-val">${brl(s.monthly)}</span></div>`; }).join('') + '</div>'
     : '';
 }
 
@@ -317,7 +325,7 @@ function paintEditIcon() {
 }
 
 function paintPicker() {
-  $('edPicker').innerHTML = `<button type="button" class="ed-pick ed-pick-default" data-icon="" aria-pressed="${!editing.icon}" title="Ícone padrão">padrão</button>` +
+  $('edPicker').innerHTML = `<button type="button" class="ed-pick ed-pick-default" data-icon="" aria-pressed="${!editing.icon}" title="${escapeHtml(t('ed.defaultTitle'))}">${escapeHtml(t('ed.default'))}</button>` +
     ICONS.map(i => `<button type="button" class="ed-pick" data-icon="${i}" aria-pressed="${editing.icon === i}" title="${i.replace(/_/g, ' ')}"><span class="material-symbols-outlined">${i}</span></button>`).join('');
 }
 
@@ -326,7 +334,7 @@ function syncCatField() {
   const txt = $('edCat').value.trim();
   const found = findCategoryByName(view.cats, txt);
   $('edAdd').hidden = !txt || !!found;
-  $('edCatHint').textContent = !txt ? `Automática: ${(catById[editing.row.autoCat] || {}).name || ''}` : found ? '' : 'Categoria nova: toque no + (ou confirme) para criá-la.';
+  $('edCatHint').textContent = !txt ? t('ed.auto', { name: (catById[editing.row.autoCat] || {}).name || '' }) : found ? '' : t('ed.new');
   // Trocou para outra categoria existente: o ícone acompanha a categoria
   if (found && found.id !== editing.catId) { editing.catId = found.id; editing.icon = found.icon; paintEditIcon(); if (!$('edPicker').hidden) paintPicker(); }
 }
@@ -337,7 +345,7 @@ function openEdit(id) {
   const cur = view.cats.find(c => c.id === row.cat);
   editing = { row, icon: row.icon || '', catId: row.cat };
   $('edName').value = row.name;
-  $('edOrig').textContent = `Nome original na fatura: ${row.desc}`;
+  $('edOrig').textContent = t('ed.orig', { name: row.desc });
   $('edCat').value = cur ? cur.name : '';
   hideCatList();
   $('edPicker').hidden = true;
@@ -482,8 +490,8 @@ $('summary').addEventListener('keydown', ev => {
 $('invoices').addEventListener('click', async ev => {
   const btn = ev.target.closest('[data-del]');
   if (!btn) return;
-  const label = btn.getAttribute('aria-label').replace('Remover fatura ', '');
-  if (confirm(`Remover a fatura ${label} e todos os seus lançamentos?`)) {
+  const label = btn.dataset.label;
+  if (confirm(t('inv.confirm', { label }))) {
     await deleteInvoice(btn.dataset.del);
     render();
   }
@@ -513,7 +521,7 @@ $('restoreFile').addEventListener('change', async ev => {
   ev.target.value = '';
 });
 $('wipe').addEventListener('click', async () => {
-  if (confirm('Apagar todos os lançamentos e regras deste navegador?')) { await clearAll(); render(); }
+  if (confirm(t('ui.confirmWipe'))) { await clearAll(); render(); }
 });
 
 // PWA: botão de instalar (Chrome/Edge) e service worker

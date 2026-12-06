@@ -1,4 +1,5 @@
 import { parseBRL, splitInstallment, finalizeRows, resolveDate, parseDateBR, isPayment, sumRows } from '../normalize.js';
+import { t } from '../i18n.js';
 
 // Os dois layouts do Bradesco têm duas colunas na página de lançamentos: a tabela à esquerda e, à direita,
 // "Total parcelado", "Limites" e "Taxas". Por isso o parser usa as coordenadas (x) dos itens do PDF.js
@@ -26,7 +27,7 @@ function makeParser({ maxX, descMaxX, firstOnly = false, label, bank, detect }) 
     detect,
     async parse({ pages }) {
       const { statedTotal, due } = readHeader(pages);
-      if (!due) return { rows: [], notice: 'Não achei o vencimento desta fatura do Bradesco.' };
+      if (!due) return { rows: [], notice: t('n.noDue', { bank: 'Bradesco' }) };
 
       const rows = [];
       for (const page of pages) {

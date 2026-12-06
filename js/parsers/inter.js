@@ -1,4 +1,5 @@
 import { parseBRL, finalizeRows, monthFromPt, isPayment, sumRows } from '../normalize.js';
+import { t } from '../i18n.js';
 
 // Fatura Banco Inter (PDF). O PDF do Inter costuma ser só imagem (sem texto): o app lê por OCR
 // (js/pdf.js ocrPages) e entrega linhas de texto, então este parser trabalha só com o texto de cada linha,
@@ -66,7 +67,7 @@ export default {
     const sum = sumRows(final);
     const ok = statedTotal == null || (Math.abs(sum - statedTotal) < 0.01 && !skipped);
     const out = { rows: final, meta: { dueDate: due, refDate: due || (rows.length ? rows.reduce((a, r) => (r.date > a ? r.date : a), '') : null), statedTotal, sum, ok } };
-    if (skipped) out.notice = `${skipped} linha(s) da fatura não foram lidas direito pelo OCR. Confira os lançamentos.`;
+    if (skipped) out.notice = t('n.ocrSkipped', { n: skipped });
     return out;
   },
 };

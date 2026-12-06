@@ -1,4 +1,5 @@
 import { parseBRL, parseDateBR, resolveDate, finalizeRows, sumRows } from '../normalize.js';
+import { t, brl } from '../i18n.js';
 
 // Dois PDFs diferentes saem do app do Mercado Pago:
 //  1) a fatura detalhada: seção 'Movimentações na fatura' com 'dd/mm  DESCRIÇÃO  [Parcela k de N]  R$ valor';
@@ -16,7 +17,7 @@ async function parseStatement({ pages }) {
   const mDue = full.match(/Vence em\s+(\d{2}\/\d{2}\/\d{4})/i) || full.match(/Vencimento:\s*(\d{2}\/\d{2}\/\d{4})/i);
   const due = mDue && parseDateBR(mDue[1]);
   const anchor = (mClose && parseDateBR(mClose[1])) || due;
-  if (!anchor) return { rows: [], notice: 'Não achei a data de fechamento desta fatura do Mercado Pago.' };
+  if (!anchor) return { rows: [], notice: t('n.noClose', { bank: 'Mercado Pago' }) };
 
   let statedTotal = null;
   for (const t of lines) {
@@ -67,11 +68,10 @@ export default {
     if (/Movimenta[çc][õo]es na fatura/i.test(sniffed.text)) return parseStatement(sniffed);
     const { text } = sniffed;
     const m = text.match(/(\d{2}\/\d{2}\/\d{4})\s+([\d.]+,\d{2})/);
-    const resumo = m ? ` (R$ ${parseBRL(m[2]).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}, vencimento ${m[1]})` : '';
+    const resumo = m ? t('n.mpSummary', { amount: brl(parseBRL(m[2])), due: m[1] }) : '';
     return {
       rows: [],
-      notice: `Este PDF do Mercado Pago é só o boleto de pagamento da fatura${resumo}, sem a lista de compras. ` +
-        'Baixe a fatura detalhada no app do Mercado Pago (Cartão de crédito > Fatura) e envie de novo.',
+      notice: t('n.mpBoleto', { summary: resumo }),
     };
   },
 };

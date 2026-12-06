@@ -7,7 +7,7 @@ Tudo roda no navegador: nenhum arquivo é enviado a servidor. Os dados ficam no 
 - App estático (GitHub Pages), instalável como PWA
 - Material 3 (Material Web via esm.run)
 - Detecção automática do tipo de arquivo e do banco
-- Versão atual: 0.27
+- Versão atual: 0.28
 
 ## Suporte por banco
 
@@ -97,3 +97,9 @@ no histórico sozinha e, com o backup, ele segue com você (sem limite de meses)
 - **Pizza (rosca) do mês:** categorias do mês escolhido, ou do mais recente quando nenhum está escolhido.
 - **Evolução por categoria:** barras empilhadas, uma coluna por mês; clicar numa coluna filtra o mês.
 Os gráficos são SVG desenhados pelo próprio app (sem biblioteca), então funcionam offline.
+
+## Idiomas (0.28)
+
+A interface sai em português ou inglês, conforme o idioma do navegador (qualquer variante de português vira português; o resto, inglês).
+Para testar, abra com `?lang=en` ou `?lang=pt`. Os textos ficam em `js/i18n.js`; avisos dos parsers, nomes das categorias padrão,
+meses, datas e valores seguem o idioma. Categorias criadas por você mantêm o nome que você digitou.

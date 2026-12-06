@@ -24,16 +24,16 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./" aria-label="PFM - Personal Finance Manager"><img src="./icons/icon.svg" alt="" width="36" height="36"><span class="brand-name">PFM<span class="brand-full"> - Personal Finance Manager</span></span></a>
-    <span class="privacy md-typescale-body-small">Seus arquivos ficam só neste navegador</span>
-    <md-text-button id="install" hidden>Instalar app</md-text-button>
+    <span class="privacy md-typescale-body-small" data-i18n="ui.privacy">Seus arquivos ficam só neste navegador</span>
+    <md-text-button id="install" hidden data-i18n="ui.install">Instalar app</md-text-button>
   </header>
 
   <main>
     <section id="dropzone" class="dropzone" tabindex="0">
       <span class="material-symbols-outlined big">upload_file</span>
-      <p class="md-typescale-title-medium">Arraste suas faturas aqui</p>
-      <p class="md-typescale-body-medium">PDF, CSV ou OFX de qualquer banco</p>
-      <md-filled-button id="pick">Escolher arquivos</md-filled-button>
+      <p class="md-typescale-title-medium" data-i18n="ui.dropTitle">Arraste suas faturas aqui</p>
+      <p class="md-typescale-body-medium" data-i18n="ui.dropSub">PDF, CSV ou OFX de qualquer banco</p>
+      <md-filled-button id="pick" data-i18n="ui.pick">Escolher arquivos</md-filled-button>
       <input id="file" type="file" multiple hidden>
     </section>
 
@@ -45,52 +45,52 @@
     <section id="subs" class="subs"></section>
 
     <section class="actions">
-      <md-text-button id="backup"><md-icon slot="icon">download</md-icon>Baixar backup</md-text-button>
-      <md-text-button id="restore"><md-icon slot="icon">upload</md-icon>Restaurar backup</md-text-button>
-      <md-text-button id="wipe" class="danger"><md-icon slot="icon">delete</md-icon>Apagar tudo</md-text-button>
+      <md-text-button id="backup"><md-icon slot="icon">download</md-icon><span data-i18n="ui.backup">Baixar backup</span></md-text-button>
+      <md-text-button id="restore"><md-icon slot="icon">upload</md-icon><span data-i18n="ui.restore">Restaurar backup</span></md-text-button>
+      <md-text-button id="wipe" class="danger"><md-icon slot="icon">delete</md-icon><span data-i18n="ui.wipe">Apagar tudo</span></md-text-button>
       <input id="restoreFile" type="file" accept="application/json" hidden>
     </section>
   </main>
 
-  <footer class="app-version md-typescale-body-small">Versão <span id="appVersion">?</span></footer>
+  <footer class="app-version md-typescale-body-small"><span data-i18n="ui.version">Versão</span> <span id="appVersion">?</span></footer>
 
   <md-dialog id="pwdDialog">
     <md-icon slot="icon">lock</md-icon>
-    <div slot="headline">PDF protegido por senha</div>
+    <div slot="headline" data-i18n="pwd.title">PDF protegido por senha</div>
     <div slot="content" class="pwd-content">
-      <p class="md-typescale-body-medium">Digite a senha de <strong id="pwdFile"></strong> para ler a fatura. Ela é usada só neste navegador e não é guardada.</p>
-      <md-outlined-text-field id="pwdInput" label="Senha" type="password" autocomplete="off" spellcheck="false"></md-outlined-text-field>
+      <p class="md-typescale-body-medium" id="pwdBody"></p>
+      <md-outlined-text-field id="pwdInput" label="Senha" data-i18n-label="pwd.label" type="password" autocomplete="off" spellcheck="false"></md-outlined-text-field>
     </div>
     <div slot="actions">
-      <md-text-button id="pwdCancel">Cancelar</md-text-button>
-      <md-filled-button id="pwdOk">Abrir PDF</md-filled-button>
+      <md-text-button id="pwdCancel" data-i18n="pwd.cancel">Cancelar</md-text-button>
+      <md-filled-button id="pwdOk" data-i18n="pwd.ok">Abrir PDF</md-filled-button>
     </div>
   </md-dialog>
   <md-dialog id="editDialog">
-    <div slot="headline">Editar cobrança</div>
+    <div slot="headline" data-i18n="ed.title">Editar cobrança</div>
     <form slot="content" id="editForm" method="dialog" class="ed-content">
       <div class="ed-top">
-        <button type="button" id="edIcon" class="ed-icon" aria-label="Alterar ícone"><span id="edIconView"></span><span class="ed-pencil material-symbols-outlined">edit</span></button>
-        <md-outlined-text-field id="edName" label="Nome / apelido" spellcheck="false"></md-outlined-text-field>
+        <button type="button" id="edIcon" class="ed-icon" aria-label="Alterar ícone" data-i18n-aria="ed.iconAria"><span id="edIconView"></span><span class="ed-pencil material-symbols-outlined">edit</span></button>
+        <md-outlined-text-field id="edName" label="Nome / apelido" data-i18n-label="ed.name" spellcheck="false"></md-outlined-text-field>
       </div>
       <p id="edOrig" class="md-typescale-body-small muted"></p>
       <div id="edPicker" class="ed-picker" hidden></div>
       <div class="ed-cat">
-        <label for="edCat" class="md-typescale-body-small">Categoria</label>
+        <label for="edCat" class="md-typescale-body-small" data-i18n="ed.cat">Categoria</label>
         <div class="ed-cat-row">
           <div class="ed-combo">
-            <input id="edCat" role="combobox" aria-expanded="false" aria-controls="edList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Escolha ou digite uma nova">
-            <button type="button" id="edToggle" class="ed-toggle" tabindex="-1" aria-label="Mostrar categorias"><span class="material-symbols-outlined">arrow_drop_down</span></button>
+            <input id="edCat" role="combobox" aria-expanded="false" aria-controls="edList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Escolha ou digite uma nova" data-i18n-placeholder="ed.catPh">
+            <button type="button" id="edToggle" class="ed-toggle" tabindex="-1" aria-label="Mostrar categorias" data-i18n-aria="ed.toggleAria"><span class="material-symbols-outlined">arrow_drop_down</span></button>
             <ul id="edList" class="ed-list" role="listbox" popover="manual"></ul>
           </div>
-          <button type="button" id="edAdd" class="ed-add" hidden aria-label="Adicionar nova categoria" title="Adicionar nova categoria"><span class="material-symbols-outlined">add</span></button>
+          <button type="button" id="edAdd" class="ed-add" hidden aria-label="Adicionar nova categoria" title="Adicionar nova categoria" data-i18n-aria="ed.addAria" data-i18n-title="ed.addAria"><span class="material-symbols-outlined">add</span></button>
         </div>
         <span id="edCatHint" class="md-typescale-body-small muted"></span>
       </div>
     </form>
     <div slot="actions">
-      <md-text-button id="edCancel">Cancelar</md-text-button>
-      <md-filled-button id="edOk">Confirmar</md-filled-button>
+      <md-text-button id="edCancel" data-i18n="ed.cancel">Cancelar</md-text-button>
+      <md-filled-button id="edOk" data-i18n="ed.ok">Confirmar</md-filled-button>
     </div>
   </md-dialog>
 </body>

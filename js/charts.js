@@ -1,10 +1,9 @@
 // Gráficos em SVG puro (sem biblioteca, funcionam offline). Funções puras: recebem dados, devolvem texto HTML/SVG.
-import { monthOfRow, monthLabel } from './report.js';
+import { monthOfRow, monthLabel, monthShort } from './report.js';
+import { t, brlShort, brl as brlFull } from './i18n.js';
 
 const round2 = n => Math.round(n * 100) / 100;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const brlFull = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const brlShort = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
 // Gasto por categoria em cada mês (só valores positivos entram), meses do mais antigo ao mais recente.
 // -> { months: ['2026-09', ...], series: [{ cat, total, values: [..] }] } com as séries da maior para a menor.
@@ -36,11 +35,11 @@ export function stackedBarsSvg({ months, series }, cats, selected) {
   const totals = months.map((_, i) => series.reduce((a, s) => a + s.values[i], 0));
   const max = Math.max(...totals, 1);
   const plot = H - top - bottom;
-  let out = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Gastos por categoria em cada mês">`;
+  let out = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(t('charts.evoAria'))}">`;
   months.forEach((m, i) => {
     const x = left + i * colW + 6, w = colW - 12;
     let y = top + plot;
-    const label = monthLabel(m + '-01').replace('/20', '/');
+    const label = monthShort(m);
     out += `<g class="bar-col${m === selected ? ' sel' : ''}" data-month="${m}" tabindex="0" role="button" aria-label="${esc(monthLabel(m + '-01'))}: ${esc(brlShort(totals[i]))}">`;
     out += `<rect x="${x - 4}" y="0" width="${w + 8}" height="${H}" fill="transparent"/>`;
     for (const s of series) {
@@ -79,7 +78,7 @@ export function donutHtml(items, cats, centerLabel) {
     a0 = a1;
     idx++;
   }
-  const svg = `<svg class="donut-svg" viewBox="0 0 200 200" role="img" aria-label="Gastos por categoria em ${esc(centerLabel)}"><g class="slices">${paths}</g>` +
+  const svg = `<svg class="donut-svg" viewBox="0 0 200 200" role="img" aria-label="${esc(t('charts.pieAria', { label: centerLabel }))}"><g class="slices">${paths}</g>` +
     `<text x="100" y="94" text-anchor="middle" class="donut-lbl">${esc(centerLabel)}</text><text x="100" y="116" text-anchor="middle" class="donut-tot">${esc(brlShort(sum))}</text></svg>`;
   const legend = list.map(it => {
     const c = cats[it.cat] || { name: it.cat, color: '#80868b' };

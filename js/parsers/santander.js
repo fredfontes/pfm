@@ -1,4 +1,5 @@
 import { parseBRL, parseDateBR, resolveDate, finalizeRows, sumRows } from '../normalize.js';
+import { t } from '../i18n.js';
 
 // Fatura Santander (PDF, só imagem: lida por OCR em duas colunas, ver `ocrSplits`).
 // 'Detalhamento da Fatura' tem, por cartão, as seções 'Pagamento e Demais Créditos', 'Parcelamentos' e 'Despesas'
@@ -25,7 +26,7 @@ export default {
 
     const mDue = full.match(/Total a Pagar[\s\S]{0,120}?(\d{2}\/\d{2}\/\d{4})/i) || full.match(/(\d{2}\/\d{2}\/\d{4})/);
     const due = mDue && parseDateBR(mDue[1]);
-    if (!due) return { rows: [], notice: 'Não achei o vencimento desta fatura do Santander.' };
+    if (!due) return { rows: [], notice: t('n.noDue', { bank: 'Santander' }) };
 
     const mTot = full.match(/Saldo Desta Fatura\s+(?:R\$\s*)?([\d.]+,\d{2})/i) || full.match(/Total a Pagar[\s\S]{0,60}?R\$\s*([\d.]+,\d{2})/i);
     const statedTotal = mTot ? parseBRL(mTot[1]) : null;

@@ -524,5 +524,21 @@ eq([isPasswordError({ name: 'PasswordException', code: 1 }), isPasswordError(new
   eq(pickDefaultMonth([], '2026-12-05'), null, 'mês padrão: sem dados');
 }
 
+// Idiomas: inglês forçado por PFM_LANG (processo à parte, porque o idioma é decidido ao carregar o módulo)
+{
+  const { execFileSync } = await import('node:child_process');
+  const code = `const i = await import('./js/i18n.js'); const r = await import('./js/report.js'); const c = await import('./js/categories.js');
+    console.log(JSON.stringify([i.lang, r.monthLabel('2026-10-28'), r.fmtDate('2026-10-28'), r.monthShort('2026-10'), i.t('err.unknown'), c.CATEGORIES.find(x => x.id === 'alimentacao').name]))`;
+  const out = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, PFM_LANG: 'en' }, cwd: new URL('..', import.meta.url).pathname }).toString());
+  eq(out, ['en', 'Oct 2026', '10/28/2026', 'Oct 26', 'I did not recognize this file. More banks coming soon.', 'Food and dining'], 'inglês: meses, data, mensagem e categoria');
+  const { lang, t } = await import('../js/i18n.js');
+  eq([lang, t('ui.pick')], ['pt', 'Escolher arquivos'], 'português é o padrão fora do navegador');
+  const keys = s => [...s.matchAll(/'([a-z]+\.[A-Za-z]+)':/g)].map(m => m[1]);
+  const src = (await import('node:fs')).readFileSync(new URL('../js/i18n.js', import.meta.url), 'utf8');
+  const [ptBlock, enBlock] = src.split("  en: {");
+  const only = (a, b) => keys(a).filter(k => !keys(b).includes(k));
+  eq([only(ptBlock, enBlock), only(enBlock, ptBlock)], [[], []], 'i18n: pt e en têm as mesmas chaves');
+}
+
 console.log(failed ? `\n${failed} teste(s) falharam` : '\nTodos os testes passaram');
 process.exit(failed ? 1 : 0);

@@ -1,4 +1,5 @@
 import { parseBRL, parseDateBR, resolveDate, finalizeRows, isPayment, sumRows } from '../normalize.js';
+import { t } from '../i18n.js';
 
 // Fatura Cartões Caixa (PDF): 'Data | Descrição | Cidade/País | Valor U$$ | Crédito/Débito'.
 // O valor vem com letra no fim: '3,30D' = débito (gasto), '191,00C' = crédito (estorno).
@@ -31,7 +32,7 @@ export default {
 
     const mDue = full.match(/VENCIMENTO\s+(\d{2}\/\d{2}\/\d{4})/);
     const due = mDue && parseDateBR(mDue[1]);
-    if (!due) return { rows: [], notice: 'Não achei o vencimento desta fatura da Caixa.' };
+    if (!due) return { rows: [], notice: t('n.noDue', { bank: 'Caixa' }) };
     const mTot = full.match(/valor total desta fatura\s+R\$\s*([\d.]+,\d{2})/i);
     const statedTotal = mTot ? parseBRL(mTot[1]) : null;
 

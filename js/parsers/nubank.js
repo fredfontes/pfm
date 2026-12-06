@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import {
   parseBRL, splitInstallment, splitCsvLine, finalizeRows, monthFromPt, resolveDate, sumRows,
 } from '../normalize.js';
@@ -42,7 +43,7 @@ async function parsePdf({ pages }) {
     const mo = m && monthFromPt(m[2]);
     if (mo) { due = `${m[3]}-${String(mo).padStart(2, '0')}-${m[1]}`; break; }
   }
-  if (!due) return { rows: [], notice: 'Não achei o vencimento nesta fatura do Nubank.' };
+  if (!due) return { rows: [], notice: t('n.noDue', { bank: 'Nubank' }) };
 
   const statedTotal = (() => {
     for (const t of lines) {

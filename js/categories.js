@@ -1,4 +1,6 @@
-export const CATEGORIES = [
+import { catName, t } from './i18n.js';
+
+const BASE_CATEGORIES = [
   { id: 'streaming',   name: 'Streaming',          icon: 'movie',            color: '#e8710a' },
   { id: 'musica',      name: 'Música e áudio',     icon: 'library_music',    color: '#9334e6' },
   { id: 'assinaturas', name: 'Assinaturas e apps', icon: 'subscriptions',    color: '#1a73e8' },
@@ -14,6 +16,8 @@ export const CATEGORIES = [
   { id: 'taxas',       name: 'Taxas e juros',      icon: 'receipt_long',     color: '#b31412' },
   { id: 'outros',      name: 'Outros',             icon: 'category',         color: '#80868b' },
 ];
+// Nomes no idioma do navegador (os ids, usados nas regras e no backup, não mudam)
+export const CATEGORIES = BASE_CATEGORIES.map(c => ({ ...c, name: catName(c.id, c.name) }));
 
 // A ordem importa: a primeira regra que casar vence. Mais específicas primeiro.
 export const RULES = [

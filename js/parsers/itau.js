@@ -1,4 +1,5 @@
 import { parseBRL, parseDateBR, resolveDate, finalizeRows, isPayment, sumRows } from '../normalize.js';
+import { t } from '../i18n.js';
 
 // Fatura Itaú (PDF). Chega de dois jeitos: com texto (gerada no app) ou só imagem (enviada por e-mail).
 // No segundo caso o app lê por OCR em duas colunas (ver `ocrSplits`) e entrega as linhas já na ordem de leitura.
@@ -65,7 +66,7 @@ export default {
     const full = pages.flatMap(p => p.lines.map(l => l.text)).join('\n');
     const mDue = full.match(/Vencimento:\s*(\d{2}\/\d{2}\/\d{4})/i);
     const due = mDue && parseDateBR(mDue[1]);
-    if (!due) return { rows: [], notice: 'Não achei o vencimento desta fatura do Itaú.' };
+    if (!due) return { rows: [], notice: t('n.noDue', { bank: 'Itaú' }) };
     const mEm = full.match(/Emiss[ãa]o:\s*(\d{2}\/\d{2}\/\d{4})/i);
     const emission = (mEm && parseDateBR(mEm[1])) || due;
 
@@ -145,7 +146,7 @@ export default {
       };
       if (target != null && cut.length <= 3) walk(0, 0, []);
       if (found.length === 1) cut.forEach((r, i) => { r.amount = found[0][i] / 100; });
-      else cutNotice = `${cut.length} valor(es) vieram cortados no OCR (falta um dígito dos centavos); confira os lançamentos.`;
+      else cutNotice = t('n.ocrCut', { n: cut.length });
     }
     for (const r of rows) delete r.cut;
 
@@ -153,7 +154,7 @@ export default {
     const sum = sumRows(final);
     const out = { rows: final, meta: { dueDate: due, refDate: due, statedTotal, sum, ok: statedTotal == null || (Math.abs(sum - statedTotal) < 0.01) } };
     const notes = [];
-    if (approx) notes.push(`${approx} lançamento(s) com a data ilegível no OCR ficaram com a data aproximada.`);
+    if (approx) notes.push(t('n.ocrDates', { n: approx }));
     if (cutNotice) notes.push(cutNotice);
     if (notes.length) out.notice = notes.join(' ');
     return out;

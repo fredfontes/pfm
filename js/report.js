@@ -1,13 +1,15 @@
 // Funções puras de relatório (sem DOM nem IndexedDB), para a tela e para os testes.
 import { categorize } from './categories.js';
+import { monthName, monthSep, formatDate } from './i18n.js';
 
-const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const round2 = n => Math.round(n * 100) / 100;
 
 // '2026-10-28' -> 'out/2026'
-export const monthLabel = iso => (iso && /^\d{4}-\d{2}/.test(iso) ? `${MONTHS[+iso.slice(5, 7) - 1]}/${iso.slice(0, 4)}` : '');
+export const monthLabel = iso => (iso && /^\d{4}-\d{2}/.test(iso) ? `${monthName(+iso.slice(5, 7) - 1)}${monthSep}${iso.slice(0, 4)}` : '');
 // '2026-10-28' -> '28/10/2026'
-export const fmtDate = iso => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '');
+export const fmtDate = formatDate;
+// '2026-10' -> 'out/26' (pt) ou 'Oct 26' (en), para os eixos dos gráficos
+export const monthShort = ym => `${monthName(+ym.slice(5, 7) - 1)}${monthSep}${ym.slice(2, 4)}`;
 
 export const categorizeAll = (tx, userRules = []) => tx.map(t => ({ ...t, ...categorize(t.desc, userRules) }));
 

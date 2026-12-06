@@ -8,6 +8,7 @@ import bb from './bb.js';
 import caixa from './caixa.js';
 import inter from './inter.js';
 import santander from './santander.js';
+import { t } from '../i18n.js';
 // Próximo: picpay
 
 const parsers = [nubank, c6, bradescoAmazon, bradescoAmex, recargapay, mercadopago, itau, bb, caixa, inter, santander];
@@ -26,7 +27,7 @@ export async function parseFile(sniffed) {
   // `sniffed.parser`: banco já reconhecido na primeira leitura por OCR (a releitura em colunas pode perder o título)
   const best = sniffed.parser || pickParser(sniffed);
   if (!best) {
-    return { bank: null, rows: [], error: 'Não reconheci este arquivo. Em breve, mais bancos.' };
+    return { bank: null, rows: [], error: t('err.unknown') };
   }
   const out = await best.parse(sniffed);
   const rows = Array.isArray(out) ? out : out.rows;

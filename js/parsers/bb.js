@@ -1,4 +1,5 @@
 import { parseBRL, parseDateBR, resolveDate, finalizeRows, sumRows } from '../normalize.js';
+import { t } from '../i18n.js';
 
 // Fatura Banco do Brasil / Ourocard (PDF): 'Data | Descrição [cidade] | País | Valor', agrupada por categoria
 // ('Restaurantes', 'Saúde'...), com 'Pagamentos/Créditos', 'Outros lançamentos' e 'Compras parceladas'.
@@ -25,7 +26,7 @@ export default {
     const full = lines.map(l => l.text).join('\n');
     const mClose = full.match(/Fatura fechada em\s+(\d{2}\/\d{2}\/\d{4})/i);
     const anchor = (mClose && parseDateBR(mClose[1])) || due;
-    if (!anchor) return { rows: [], notice: 'Não achei a data de fechamento desta fatura do Banco do Brasil.' };
+    if (!anchor) return { rows: [], notice: t('n.noClose', { bank: 'Banco do Brasil' }) };
 
     const mTot = full.match(/Total da Fatura\s+R\$\s*([\d.]+,\d{2})/i);
     const statedTotal = mTot ? parseBRL(mTot[1]) : null;

@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import {
   parseBRL, splitCsvLine, fold, parseAnyDate, splitInstallment, finalizeRows,
   monthFromPt, resolveDate, parseDateBR, isPayment, sumRows,
@@ -54,7 +55,7 @@ async function parsePdf({ pages }) {
     const m = full.match(/Vencimento:?\s*\n?\s*(\d{2}\/\d{2}\/\d{4})/i);
     return m && parseDateBR(m[1]);
   })();
-  if (!anchor) return { rows: [], notice: 'Não achei a data de fechamento desta fatura do C6.' };
+  if (!anchor) return { rows: [], notice: t('n.noClose', { bank: 'C6' }) };
 
   let statedTotal = null;
   for (const t of lines) {
