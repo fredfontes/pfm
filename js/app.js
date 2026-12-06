@@ -541,8 +541,16 @@ $('wipe').addEventListener('click', async () => {
 
 // PWA: botão de instalar (Chrome/Edge) e service worker
 let deferredPrompt;
+const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches
+  || window.matchMedia('(display-mode: window-controls-overlay)').matches
+  || window.matchMedia('(display-mode: minimal-ui)').matches
+  || navigator.standalone === true;
+const hideInstall = () => { deferredPrompt = null; $('install').setAttribute('hidden', ''); };
+if (isInstalled()) hideInstall();
+window.addEventListener('appinstalled', hideInstall);
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
+  if (isInstalled()) return;
   deferredPrompt = e;
   $('install').removeAttribute('hidden');
 });
@@ -550,8 +558,7 @@ $('install').addEventListener('click', async () => {
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
   await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  $('install').setAttribute('hidden', '');
+  hideInstall();
 });
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(console.error);
