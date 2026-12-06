@@ -8,7 +8,7 @@ Tudo roda no navegador: nenhum arquivo é enviado a servidor. Os dados ficam no 
 - Endereço: https://pfm.cash (os dados ficam por domínio: ao mudar de endereço, leve-os com o backup)
 - Material 3 (Material Web via esm.run)
 - Detecção automática do tipo de arquivo e do banco
-- Versão atual: 0.37
+- Versão atual: 0.38
 
 ## Suporte por banco
 
@@ -107,6 +107,6 @@ meses, datas e valores seguem o idioma. Categorias criadas por você mantêm o n
 
 Com mais de 6 faturas, as pílulas ficam numa seção "Faturas (N)" recolhida; ao expandir, aparecem todas (0.32).
 
-## Instalação do PWA (0.37)
+## Instalação do PWA (0.38)
 
-O botão "Instalar app" some quando o app já está instalado (rodando como PWA ou aberto numa aba depois de instalado; o app lembra a instalação no navegador). Uma página web não consegue abrir o PWA instalado, então não há botão "Abrir app": use a opção do próprio navegador (ícone na barra de endereço ou menu).
+O botão "Instalar app" só aparece quando o navegador sinaliza (`beforeinstallprompt`) que o app pode ser instalado, ou seja, não está instalado; some ao rodar como PWA ou depois de instalar. Se o Chrome não mostrar o botão, é porque ele considera o app instalado ou não instalável naquele momento. Uma página web não consegue abrir o PWA instalado, então não há botão "Abrir app".

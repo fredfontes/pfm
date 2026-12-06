@@ -541,33 +541,19 @@ $('wipe').addEventListener('click', async () => {
 
 // PWA: botão de instalar (Chrome/Edge) e service worker
 let deferredPrompt;
-let installedElsewhere = false;
 const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches
   || window.matchMedia('(display-mode: window-controls-overlay)').matches
   || window.matchMedia('(display-mode: minimal-ui)').matches
   || navigator.standalone === true;
-const FLAG = 'pfm.installed';
-const getFlag = () => { try { return localStorage.getItem(FLAG) === '1'; } catch { return false; } };
-const setFlag = () => { try { localStorage.setItem(FLAG, '1'); } catch {} };
 const hideInstall = () => { deferredPrompt = null; $('install').setAttribute('hidden', ''); };
-const showOpen = () => {
-  installedElsewhere = true;
-  deferredPrompt = null;
-  // Uma página web não consegue abrir o PWA instalado; o próprio navegador oferece isso. Então só esconde.
-  $('install').setAttribute('hidden', '');
-};
-// Lembra que o app já foi instalado (o Chrome pode voltar a disparar o evento de instalação ao recarregar)
-if (isInstalled()) { setFlag(); hideInstall(); }
-else {
-  if (getFlag()) showOpen();
-  if (navigator.getInstalledRelatedApps) {
-    navigator.getInstalledRelatedApps().then(apps => { if (apps.length) { setFlag(); showOpen(); } }).catch(() => {});
-  }
-}
-window.addEventListener('appinstalled', () => { setFlag(); hideInstall(); });
+// O evento beforeinstallprompt é o sinal confiável do Chrome de que o app NÃO está instalado:
+// só ele mostra o botão. Rodando como PWA (standalone) ou logo após instalar, o botão fica escondido.
+try { localStorage.removeItem('pfm.installed'); } catch {} // marca usada na 0.36, que ficava presa após desinstalar
+if (isInstalled()) hideInstall();
+window.addEventListener('appinstalled', hideInstall);
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
-  if (isInstalled() || installedElsewhere) return;
+  if (isInstalled()) return;
   deferredPrompt = e;
   $('install').removeAttribute('hidden');
 });
