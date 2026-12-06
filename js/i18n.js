@@ -4,6 +4,7 @@ const DICT = {
   pt: {
     'ui.privacy': 'Seus arquivos ficam só neste navegador',
     'ui.install': 'Instalar app',
+    'ui.openApp': 'Abrir app',
     'ui.dropTitle': 'Arraste suas faturas aqui',
     'ui.dropSub': 'PDF, CSV ou OFX de qualquer banco',
     'ui.pick': 'Escolher arquivos',
@@ -90,6 +91,7 @@ const DICT = {
   en: {
     'ui.privacy': 'Your files stay only in this browser',
     'ui.install': 'Install app',
+    'ui.openApp': 'Open app',
     'ui.dropTitle': 'Drop your statements here',
     'ui.dropSub': 'PDF, CSV or OFX from any bank',
     'ui.pick': 'Choose files',

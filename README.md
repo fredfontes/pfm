@@ -5,9 +5,10 @@ Personal Finance Manager: lê faturas de cartão de crédito e categoriza os gas
 Tudo roda no navegador: nenhum arquivo é enviado a servidor. Os dados ficam no IndexedDB do próprio aparelho.
 
 - App estático (GitHub Pages), instalável como PWA
+- Endereço: https://pfm.cash (os dados ficam por domínio: ao mudar de endereço, leve-os com o backup)
 - Material 3 (Material Web via esm.run)
 - Detecção automática do tipo de arquivo e do banco
-- Versão atual: 0.34
+- Versão atual: 0.35
 
 ## Suporte por banco
 
@@ -105,3 +106,7 @@ Para testar, abra com `?lang=en` ou `?lang=pt`. Os textos ficam em `js/i18n.js`;
 meses, datas e valores seguem o idioma. Categorias criadas por você mantêm o nome que você digitou.
 
 Com mais de 6 faturas, as pílulas ficam numa seção "Faturas (N)" recolhida; ao expandir, aparecem todas (0.32).
+
+## Instalação do PWA (0.35)
+
+O botão "Instalar app" some quando o app já roda instalado. Numa aba do navegador com o app instalado, vira "Abrir app" (usa `getInstalledRelatedApps`, que depende do navegador e de `related_applications` no manifest).

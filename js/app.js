@@ -541,20 +541,32 @@ $('wipe').addEventListener('click', async () => {
 
 // PWA: botão de instalar (Chrome/Edge) e service worker
 let deferredPrompt;
+let installedElsewhere = false;
 const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches
   || window.matchMedia('(display-mode: window-controls-overlay)').matches
   || window.matchMedia('(display-mode: minimal-ui)').matches
   || navigator.standalone === true;
 const hideInstall = () => { deferredPrompt = null; $('install').setAttribute('hidden', ''); };
 if (isInstalled()) hideInstall();
+else if (navigator.getInstalledRelatedApps) {
+  // Instalado, mas aberto numa aba do navegador: troca "Instalar app" por "Abrir app"
+  navigator.getInstalledRelatedApps().then(apps => {
+    if (!apps.length) return;
+    installedElsewhere = true;
+    deferredPrompt = null;
+    $('install').textContent = t('ui.openApp');
+    $('install').removeAttribute('hidden');
+  }).catch(() => {});
+}
 window.addEventListener('appinstalled', hideInstall);
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
-  if (isInstalled()) return;
+  if (isInstalled() || installedElsewhere) return;
   deferredPrompt = e;
   $('install').removeAttribute('hidden');
 });
 $('install').addEventListener('click', async () => {
+  if (installedElsewhere) { window.open('./', '_blank'); return; }
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
   await deferredPrompt.userChoice;
