@@ -187,7 +187,7 @@ main > * { min-width: 0; }
 .months .card { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .month-list { max-width: 100%; }
 @media (max-width: 859px) {
-  .donut .legend { grid-template-columns: 12px 1fr auto; width: 100%; flex: 1 1 100%; }
+  .donut .legend, .charts .donut .legend { grid-template-columns: 12px 1fr auto; width: 100%; max-width: none; flex: 1 1 100%; }
 }
 
 /* Destaque da fatia (hover no desktop, toque no celular) */
