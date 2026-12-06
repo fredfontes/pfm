@@ -226,6 +226,9 @@ async function render() {
   if (!monthChosen && months.length) { selectedMonth = pickDefaultMonth(months, `${curMonth}-01`); monthChosen = true; }
   if (selectedMonth && !months.some(m => m.month === selectedMonth)) selectedMonth = pickDefaultMonth(months, `${curMonth}-01`);
   const maxMonth = Math.max(...months.map(m => Math.abs(m.total)), 1);
+  // A rolagem lateral das faixas (meses e gráfico de barras) não pode voltar ao começo quando a tela é redesenhada
+  const keepScroll = sel => { const e = document.querySelector(sel); return e ? e.scrollLeft : 0; };
+  const monthScroll = keepScroll('.month-list'), evoScroll = keepScroll('.chart-scroll');
   $('months').innerHTML = months.length > 1 || selectedMonth
     ? `<div class="card"><h3 class="md-typescale-title-medium">${t('months.title')}</h3><div class="month-list">` +
       `<button class="month" type="button" data-month="" aria-pressed="${!selectedMonth}"><small>${t('months.all')}</small><b>${brl(months.reduce((a, m) => a + m.total, 0))}</b><span class="bar"><i style="width:100%"></i></span></button>` +
@@ -244,6 +247,10 @@ async function render() {
   $('charts').innerHTML =
     (pie.length ? `<div class="card"><h3 class="md-typescale-title-medium">${t('charts.pie', { label: pieLabel })}</h3>${donutHtml(pie, catById, selectedMonth ? pieLabel : t('charts.all'))}</div>` : '') +
     (evo.months.length > 1 ? `<div class="card"><h3 class="md-typescale-title-medium">${t('charts.evo')}</h3><div class="chart-scroll">${stackedBarsSvg(evo, catById, selectedMonth)}</div>${legendHtml(evo.series, catById)}</div>` : '');
+
+  const restoreScroll = (sel, x) => { const e = document.querySelector(sel); if (e && x) e.scrollLeft = x; };
+  restoreScroll('.month-list', monthScroll);
+  restoreScroll('.chart-scroll', evoScroll);
 
   // Total acumulado + categorias expansíveis
   $('summary').innerHTML =
