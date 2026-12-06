@@ -6,7 +6,7 @@ import { saveTx, allTx, allRules, allInvoices, saveInvoice, deleteInvoice, clear
 import { brandFor } from './brands.js';
 import { categorizeAll, groupByCategory, invoiceStats, invoiceLabel, fmtDate, monthLabel, monthlyTotals, monthOfRow, pickDefaultMonth } from './report.js';
 import { VERSION } from './version.js';
-import { t, brl, lang } from './i18n.js';
+import { t, tp, brl, lang } from './i18n.js';
 import { sumRows } from './normalize.js';
 import { categoryByMonth, stackedBarsSvg, donutHtml, legendHtml } from './charts.js';
 import { overrideKey, applyOverrides, buildOverride, mergeOverrides, allCategoryList, makeCategory, findCategoryByName } from './overrides.js';
@@ -26,6 +26,8 @@ let catById = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 let view = { rows: [], cats: CATEGORIES, overrides: new Map() };
 let selectedId = null;
 let selectedMonth = null; // 'YYYY-MM' ou null = todos os meses
+const INVOICE_GROUP_MIN = 6;
+let invGroupOpen = false;
 let monthChosen = false;   // já escolheu (ou recebeu o padrão) neste carregamento
 
 // Padrões que acompanham o projeto (data/defaults.json): edições e categorias; as da pessoa vencem.
@@ -164,7 +166,7 @@ async function handleFiles(files) {
         id, bank, refDate, count: rows.length, total: sumRows(rows),
         statedTotal: meta?.statedTotal ?? null, importedAt: new Date().toISOString(),
       });
-      let msg = t('st.ok', { file: file.name, n: rows.length, bank });
+      let msg = tp('st.ok', rows.length, { file: file.name, bank });
       if (meta && meta.ok === false) {
         msg += t('st.mismatch', { sum: brl(meta.sum), total: brl(meta.statedTotal) });
       }
@@ -204,13 +206,17 @@ async function render() {
   }
 
   // Pílulas
-  $('invoices').innerHTML = live.map(inv => {
+  const pills = live.map(inv => {
     const st = stats.get(inv.id);
-    const tip = t('inv.tip', { n: st.count }) + (inv.statedTotal != null ? t('inv.tipTotal', { total: brl(inv.statedTotal) }) : '');
+    const tip = tp('inv.tip', st.count) + (inv.statedTotal != null ? t('inv.tipTotal', { total: brl(inv.statedTotal) }) : '');
     return `<span class="pill" title="${escapeHtml(tip)}"><span class="pill-t">${escapeHtml(invoiceLabel(inv))}</span>` +
       `<span class="pill-v">${brl(st.total)}</span>` +
       `<button class="pill-x" data-del="${escapeHtml(inv.id)}" aria-label="${escapeHtml(t('inv.removeAria', { label: invoiceLabel(inv) }))}" data-label="${escapeHtml(invoiceLabel(inv))}">&times;</button></span>`;
   }).join('');
+  // Com mais de 6 faturas, as pílulas ficam recolhidas numa seção (fechada por padrão)
+  $('invoices').innerHTML = live.length > INVOICE_GROUP_MIN
+    ? `<details class="inv-group"${invGroupOpen ? ' open' : ''}><summary><span class="material-symbols-outlined">expand_more</span>${escapeHtml(t('inv.group', { n: live.length }))}</summary><div class="inv-pills">${pills}</div></details>`
+    : pills;
 
   // Histórico por mês (mês da fatura): clicar num mês filtra as categorias abaixo
   const invById = new Map(live.map(i => [i.id, i]));
@@ -243,7 +249,7 @@ async function render() {
   $('summary').innerHTML =
     `<div class="card total"><div class="md-typescale-label-large">${selectedMonth ? t('sum.totalOf', { month: monthLabel(selectedMonth + '-01') }) : t('sum.total')}</div>` +
     `<div class="md-typescale-display-small">${brl(net)}</div>` +
-    `<div class="md-typescale-body-small muted">${selectedMonth ? '' : (live.length === 1 ? t('sum.invoiceOne') : t('sum.invoiceMany', { n: live.length })) + ' · '}${t('sum.count', { n: shown.length })}</div></div>` +
+    `<div class="md-typescale-body-small muted">${selectedMonth ? '' : (live.length === 1 ? t('sum.invoiceOne') : t('sum.invoiceMany', { n: live.length })) + ' · '}${tp('sum.count', shown.length)}</div></div>` +
     `<div class="card cats"><h3 class="md-typescale-title-medium">${t('sum.cats')}</h3>` +
     groups.map(g => {
       const c = catById[g.cat];
@@ -263,7 +269,7 @@ async function render() {
   const subs = detectSubscriptions(categorized);
   $('subs').innerHTML = subs.length
     ? `<div class="card"><h3 class="md-typescale-title-medium">${t('subs.title', { total: brl(subs.reduce((s, x) => s + x.monthly, 0)) })}</h3>` +
-      subs.map(s => { const o = overrides.get(overrideKey(s.name)); return `<div class="tx">${logoHtml(s.name, 'assinaturas', o && o.icon)}<span class="tx-main"><span class="tx-desc">${escapeHtml((o && o.name) || s.name)}</span><small>${t('subs.months', { n: s.months })}</small></span><span class="tx-val">${brl(s.monthly)}</span></div>`; }).join('') + '</div>'
+      subs.map(s => { const o = overrides.get(overrideKey(s.name)); return `<div class="tx">${logoHtml(s.name, 'assinaturas', o && o.icon)}<span class="tx-main"><span class="tx-desc">${escapeHtml((o && o.name) || s.name)}</span><small>${tp('subs.months', s.months)}</small></span><span class="tx-val">${brl(s.monthly)}</span></div>`; }).join('') + '</div>'
     : '';
 }
 
@@ -485,6 +491,8 @@ $('summary').addEventListener('keydown', ev => {
   const row = ev.target.closest('.tx[data-id]');
   if (row && ev.target === row && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); selectRow(row); }
 });
+
+$('invoices').addEventListener('toggle', ev => { if (ev.target.classList && ev.target.classList.contains('inv-group')) invGroupOpen = ev.target.open; }, true);
 
 // Remover fatura (pílula)
 $('invoices').addEventListener('click', async ev => {

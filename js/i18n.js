@@ -43,10 +43,13 @@ const DICT = {
     'st.noneDiag': ' (banco: {bank}; {pages} página(s), {lines} linhas lidas{ocr})',
     'st.unknownBank': 'não reconhecido',
     'st.ok': '{file}: {n} lançamentos de {bank}.',
+    'st.okOne': '{file}: 1 lançamento de {bank}.',
     'st.mismatch': ' Atenção: a soma lida ({sum}) difere do total da fatura ({total}). Confira os lançamentos.',
     'st.pwdPdf': '{file}: este PDF está protegido por senha. Abra, remova a senha e envie de novo.',
     'st.readErr': '{file}: erro ao ler o arquivo.',
     'inv.tip': '{n} lançamentos',
+    'inv.tipOne': '1 lançamento',
+    'inv.group': 'Faturas ({n})',
     'inv.tipTotal': ' · total da fatura {total}',
     'inv.removeAria': 'Remover fatura {label}',
     'inv.confirm': 'Remover a fatura {label} e todos os seus lançamentos?',
@@ -64,12 +67,14 @@ const DICT = {
     'sum.invoiceOne': '1 fatura',
     'sum.invoiceMany': '{n} faturas',
     'sum.count': '{n} lançamentos',
+    'sum.countOne': '1 lançamento',
     'sum.cats': 'Gastos por categoria',
     'tx.installment': 'parcela {n}/{total}',
     'tx.orig': 'Nome original: {name}',
     'tx.editAria': 'Editar cobrança',
     'subs.title': 'Assinaturas detectadas: {total}/mês',
     'subs.months': '{n} meses',
+    'subs.monthsOne': '1 mês',
     'err.unknown': 'Não reconheci este arquivo. Em breve, mais bancos.',
     'n.noDue': 'Não achei o vencimento desta fatura ({bank}).',
     'n.noClose': 'Não achei a data de fechamento desta fatura ({bank}).',
@@ -124,10 +129,13 @@ const DICT = {
     'st.noneDiag': ' (bank: {bank}; {pages} page(s), {lines} lines read{ocr})',
     'st.unknownBank': 'not recognized',
     'st.ok': '{file}: {n} transactions from {bank}.',
+    'st.okOne': '{file}: 1 transaction from {bank}.',
     'st.mismatch': ' Warning: the sum read ({sum}) differs from the statement total ({total}). Please check the transactions.',
     'st.pwdPdf': '{file}: this PDF is password-protected. Open it, remove the password and upload again.',
     'st.readErr': '{file}: error reading the file.',
     'inv.tip': '{n} transactions',
+    'inv.tipOne': '1 transaction',
+    'inv.group': 'Statements ({n})',
     'inv.tipTotal': ' · statement total {total}',
     'inv.removeAria': 'Remove statement {label}',
     'inv.confirm': 'Remove statement {label} and all its transactions?',
@@ -145,12 +153,14 @@ const DICT = {
     'sum.invoiceOne': '1 statement',
     'sum.invoiceMany': '{n} statements',
     'sum.count': '{n} transactions',
+    'sum.countOne': '1 transaction',
     'sum.cats': 'Spending by category',
     'tx.installment': 'installment {n}/{total}',
     'tx.orig': 'Original name: {name}',
     'tx.editAria': 'Edit transaction',
     'subs.title': 'Subscriptions detected: {total}/month',
     'subs.months': '{n} months',
+    'subs.monthsOne': '1 month',
     'err.unknown': 'I did not recognize this file. More banks coming soon.',
     'n.noDue': 'I could not find the due date of this statement ({bank}).',
     'n.noClose': 'I could not find the closing date of this statement ({bank}).',
@@ -186,6 +196,9 @@ export function t(key, params = {}) {
 }
 // Nome da categoria padrão no idioma atual (categorias criadas pela pessoa mantêm o nome que ela digitou)
 export const catName = (id, fallback) => (DICT[lang][`cat.${id}`] || fallback || id);
+
+// Singular quando n é 1: usa a chave `${key}One` se existir
+export const tp = (key, n, params = {}) => t(n === 1 && (DICT[lang][`${key}One`] || DICT.pt[`${key}One`]) ? `${key}One` : key, { n, ...params });
 
 export const brl = n => n.toLocaleString(locale, { style: 'currency', currency: 'BRL' });
 export const brlShort = n => n.toLocaleString(locale, { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });

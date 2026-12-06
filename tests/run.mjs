@@ -540,5 +540,11 @@ eq([isPasswordError({ name: 'PasswordException', code: 1 }), isPasswordError(new
   eq([only(ptBlock, enBlock), only(enBlock, ptBlock)], [[], []], 'i18n: pt e en têm as mesmas chaves');
 }
 
+{
+  const { tp } = await import('../js/i18n.js');
+  eq([tp('st.ok', 1, { file: 'a.csv', bank: 'Nubank' }), tp('st.ok', 6, { file: 'a.csv', bank: 'Nubank' }), tp('sum.count', 1), tp('subs.months', 3)],
+    ['a.csv: 1 lançamento de Nubank.', 'a.csv: 6 lançamentos de Nubank.', '1 lançamento', '3 meses'], 'singular quando é 1');
+}
+
 console.log(failed ? `\n${failed} teste(s) falharam` : '\nTodos os testes passaram');
 process.exit(failed ? 1 : 0);

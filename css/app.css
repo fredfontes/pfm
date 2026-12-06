@@ -202,3 +202,13 @@ main > * { min-width: 0; }
 /* Valor gasto da categoria selecionada: abaixo do nome, alinhado ao texto, menor e mais fino */
 .donut .leg-val { display: none; grid-column: 2 / -1; margin-top: -4px; font-size: 12px; font-weight: 300; color: #44474e; }
 .donut .leg.sel .leg-val { display: block; }
+
+/* Faturas recolhidas (mais de 6) */
+.pills:has(.inv-group) { display: block; }
+.inv-group { background: #f1f3f9; border-radius: 16px; padding: 4px 12px; }
+.inv-group summary { display: flex; align-items: center; gap: 6px; padding: 8px 0; cursor: pointer; list-style: none; font-weight: 500; }
+.inv-group summary::-webkit-details-marker { display: none; }
+.inv-group summary .material-symbols-outlined { transition: transform .15s; }
+.inv-group[open] summary .material-symbols-outlined { transform: rotate(180deg); }
+.inv-pills { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 12px; }
+@media (prefers-reduced-motion: reduce) { .inv-group summary .material-symbols-outlined { transition: none; } }
