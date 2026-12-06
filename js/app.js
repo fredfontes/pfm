@@ -553,8 +553,8 @@ const hideInstall = () => { deferredPrompt = null; $('install').setAttribute('hi
 const showOpen = () => {
   installedElsewhere = true;
   deferredPrompt = null;
-  $('install').textContent = t('ui.openApp');
-  $('install').removeAttribute('hidden');
+  // Uma página web não consegue abrir o PWA instalado; o próprio navegador oferece isso. Então só esconde.
+  $('install').setAttribute('hidden', '');
 };
 // Lembra que o app já foi instalado (o Chrome pode voltar a disparar o evento de instalação ao recarregar)
 if (isInstalled()) { setFlag(); hideInstall(); }
@@ -572,7 +572,6 @@ window.addEventListener('beforeinstallprompt', e => {
   $('install').removeAttribute('hidden');
 });
 $('install').addEventListener('click', async () => {
-  if (installedElsewhere) { window.open('./', '_blank'); return; }
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
   await deferredPrompt.userChoice;

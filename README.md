@@ -8,7 +8,7 @@ Tudo roda no navegador: nenhum arquivo é enviado a servidor. Os dados ficam no 
 - Endereço: https://pfm.cash (os dados ficam por domínio: ao mudar de endereço, leve-os com o backup)
 - Material 3 (Material Web via esm.run)
 - Detecção automática do tipo de arquivo e do banco
-- Versão atual: 0.36
+- Versão atual: 0.37
 
 ## Suporte por banco
 
@@ -107,6 +107,6 @@ meses, datas e valores seguem o idioma. Categorias criadas por você mantêm o n
 
 Com mais de 6 faturas, as pílulas ficam numa seção "Faturas (N)" recolhida; ao expandir, aparecem todas (0.32).
 
-## Instalação do PWA (0.35)
+## Instalação do PWA (0.37)
 
-O botão "Instalar app" some quando o app já roda instalado. Numa aba do navegador com o app instalado, vira "Abrir app" (usa `getInstalledRelatedApps`, que depende do navegador e de `related_applications` no manifest).
+O botão "Instalar app" some quando o app já está instalado (rodando como PWA ou aberto numa aba depois de instalado; o app lembra a instalação no navegador). Uma página web não consegue abrir o PWA instalado, então não há botão "Abrir app": use a opção do próprio navegador (ícone na barra de endereço ou menu).
