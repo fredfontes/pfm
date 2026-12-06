@@ -116,10 +116,13 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 .app-version { max-width: 960px; margin: 0 auto 16px; padding: 0 16px; text-align: right; color: #747780; }
 
 /* Marca: só o ícone no celular; ícone + nome no computador */
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #0b3a8c; }
+.brand { margin: 0; font: inherit; }
+.brand a { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #0b3a8c; }
 .brand img { display: block; width: 36px; height: 36px; border-radius: 9px; }
 .brand-name { font-family: 'Poppins PFM', Poppins, system-ui, sans-serif; font-weight: 700; font-size: 26px; letter-spacing: .5px; line-height: 1; }
-@media (max-width: 599px) { .brand-name { display: none; } }
+/* Fora de vista mas lido por leitores de tela: o h1 sempre tem o nome completo */
+.sr-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 599px) { .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 
 /* Lista de categorias: na camada superior (popover), então não é cortada pelo modal */
 .ed-list { position: fixed; inset: auto; margin: 0; z-index: 10; border: 0; box-sizing: border-box; }
@@ -163,8 +166,8 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 .bar-col:focus-visible { outline: 2px solid var(--md-sys-color-primary); }
 .month.current { border-width: 2px; border-color: var(--md-sys-color-primary); padding: 9px 11px; }
 .month.current small { color: var(--md-sys-color-primary); font-weight: 500; }
-.brand-full { font-weight: 500; font-size: .72em; letter-spacing: 0; }
-@media (max-width: 859px) { .brand-full { display: none; } }
+.brand-full { font-family: 'Poppins PFM', Poppins, system-ui, sans-serif; font-weight: 500; font-size: 19px; letter-spacing: 0; margin-left: -6px; }
+@media (max-width: 859px) { .brand-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 
 /* Desktop: os dois gráficos lado a lado */
 .charts .card { min-width: 0; }
