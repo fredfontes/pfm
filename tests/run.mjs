@@ -546,5 +546,13 @@ eq([isPasswordError({ name: 'PasswordException', code: 1 }), isPasswordError(new
     ['a.csv: 1 lançamento de Nubank.', 'a.csv: 6 lançamentos de Nubank.', '1 lançamento', '3 meses'], 'singular quando é 1');
 }
 
+// data/defaults.json: chaves coerentes e categorias válidas
+{
+  const d = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'data', 'defaults.json'), 'utf8'));
+  const ids = new Set(allCategoryList([]).map(c => c.id));
+  const bad = d.overrides.filter(o => o.key !== overrideKey(o.defaultName) || (o.category && !ids.has(o.category)));
+  eq(bad.map(o => o.key), [], 'defaults.json: chaves e categorias válidas');
+}
+
 console.log(failed ? `\n${failed} teste(s) falharam` : '\nTodos os testes passaram');
 process.exit(failed ? 1 : 0);

@@ -546,44 +546,44 @@ const isInstalled = () => window.matchMedia('(display-mode: standalone)').matche
   || window.matchMedia('(display-mode: minimal-ui)').matches
   || navigator.standalone === true;
 const hideInstall = () => { deferredPrompt = null; $('install').setAttribute('hidden', ''); };
-// O navegador responde se o app está instalado via getInstalledRelatedApps (precisa de
-// related_applications no manifest). Se confirmar, o botão fica escondido; senão, vale o evento
-// beforeinstallprompt. Rodando como PWA (standalone) também fica escondido.
-let confirmedInstalled = false;
+// O Chrome do celular continua disparando beforeinstallprompt e responde [] em getInstalledRelatedApps
+// mesmo com o PWA instalado. Então o app lembra sozinho: quando roda como PWA (ou termina de instalar)
+// grava uma marca em localStorage, que o navegador compartilha com o PWA. Com a marca, o botão fica
+// escondido e aparece só o link discreto "Instalar de novo" no rodapé (para quem desinstalou).
+const FLAG = 'pfm.pwaInstalled';
+const getFlag = () => { try { return localStorage.getItem(FLAG) === '1'; } catch { return false; } };
+const setFlag = () => { try { localStorage.setItem(FLAG, '1'); } catch {} };
+const clearFlag = () => { try { localStorage.removeItem(FLAG); } catch {} };
 try { localStorage.removeItem('pfm.installed'); } catch {} // marca usada na 0.36
-const checkInstalled = async () => {
-  if (isInstalled()) return true;
-  try {
-    if (navigator.getInstalledRelatedApps) return (await navigator.getInstalledRelatedApps()).length > 0;
-  } catch {}
-  return false;
+const syncInstall = () => {
+  const standalone = isInstalled();
+  if (standalone) setFlag();
+  const marked = standalone || getFlag();
+  if (marked) hideInstall();
+  else if (deferredPrompt) $('install').removeAttribute('hidden');
+  if (!standalone && marked) $('reinstall').removeAttribute('hidden');
+  else $('reinstall').setAttribute('hidden', '');
 };
-if (isInstalled()) { confirmedInstalled = true; hideInstall(); }
-checkInstalled().then(ok => { if (ok) { confirmedInstalled = true; hideInstall(); } });
-// Diagnóstico: abrir o site com ?debug mostra o que o navegador respondeu
-const dbg = new URLSearchParams(location.search).has('debug');
-const dbgLog = async extra => {
-  if (!dbg) return;
-  let el = document.getElementById('dbgInstall');
-  if (!el) { el = document.createElement('pre'); el.id = 'dbgInstall'; el.style.cssText = 'font-size:12px;white-space:pre-wrap;padding:8px 16px;margin:0;background:#fff3cd'; document.body.prepend(el); }
-  let rel = 'indisponível';
-  try { if (navigator.getInstalledRelatedApps) rel = JSON.stringify(await navigator.getInstalledRelatedApps()); } catch (err) { rel = 'erro: ' + err; }
-  el.textContent = `origem: ${location.origin}\nstandalone: ${isInstalled()}\ngetInstalledRelatedApps: ${rel}\nbeforeinstallprompt: ${extra || 'não disparou (ainda)'}`;
-};
-dbgLog();
-window.addEventListener('beforeinstallprompt', () => dbgLog('disparou'));
-window.addEventListener('appinstalled', () => { confirmedInstalled = true; hideInstall(); });
+syncInstall();
+window.addEventListener('appinstalled', () => { setFlag(); syncInstall(); });
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
-  if (confirmedInstalled || isInstalled()) return;
   deferredPrompt = e;
-  $('install').removeAttribute('hidden');
+  syncInstall();
+});
+$('reinstall').addEventListener('click', async ev => {
+  ev.preventDefault();
+  clearFlag();
+  syncInstall();
+  if (deferredPrompt) $('install').click();
 });
 $('install').addEventListener('click', async () => {
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  hideInstall();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') setFlag();
+  deferredPrompt = null;
+  syncInstall();
 });
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(console.error);

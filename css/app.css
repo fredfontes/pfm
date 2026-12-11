@@ -115,6 +115,7 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 .ed-list .material-symbols-outlined { font-size: 20px; }
 .ed-toggle { overflow: hidden; } .ed-toggle .material-symbols-outlined { width: 24px; overflow: hidden; }
 
+.app-version a { color: inherit; }
 .app-version { max-width: 960px; margin: 0 auto 16px; padding: 0 16px; text-align: right; color: #747780; }
 
 /* Marca: só o ícone no celular; ícone + nome no computador */

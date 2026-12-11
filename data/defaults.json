@@ -1,1 +1,48 @@
-{"version":1,"overrides":[],"categories":[]}
+{
+ "version": 1,
+ "overrides": [
+  {
+   "key": "ADIDAS",
+   "defaultName": "Adidas",
+   "name": "",
+   "category": "compras",
+   "icon": "shopping_bag"
+  },
+  {
+   "key": "NAT*NATURA PAGAMENTOS",
+   "defaultName": "NAT*NATURA PAGAMENTOS",
+   "name": "",
+   "category": "saude",
+   "icon": "favorite"
+  },
+  {
+   "key": "NUUVEM *NUUVEM",
+   "defaultName": "Nuuvem *Nuuvem",
+   "name": "",
+   "category": "lazer",
+   "icon": "sports_esports"
+  },
+  {
+   "key": "PAGALI *KONROLLER",
+   "defaultName": "PAGALI      *KONROLLER",
+   "name": "",
+   "category": "lazer",
+   "icon": "sports_esports"
+  },
+  {
+   "key": "PG*UNIVERSAL MUSIC",
+   "defaultName": "PG*UNIVERSAL MUSIC",
+   "name": "",
+   "category": "lazer",
+   "icon": "sports_esports"
+  },
+  {
+   "key": "SAMSUNG - NUPAY",
+   "defaultName": "Samsung - NuPay",
+   "name": "",
+   "category": "compras",
+   "icon": "shopping_bag"
+  }
+ ],
+ "categories": []
+}

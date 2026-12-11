@@ -8,7 +8,7 @@ Tudo roda no navegador: nenhum arquivo é enviado a servidor. Os dados ficam no 
 - Endereço: https://pfm.cash (os dados ficam por domínio: ao mudar de endereço, leve-os com o backup)
 - Material 3 (Material Web via esm.run)
 - Detecção automática do tipo de arquivo e do banco
-- Versão atual: 0.40
+- Versão atual: 0.42
 
 ## Suporte por banco
 
@@ -81,7 +81,7 @@ Clique numa linha de lançamento para selecioná-la; aparece um lápis ao lado d
 nome/apelido, a categoria (lista com as existentes; digitando uma nova aparece o **+** para criá-la) e o ícone.
 O nome original da fatura nunca é alterado: a edição fica guardada à parte e vale para toda fatura futura com o
 mesmo nome. As edições entram no backup (versão 3). `data/defaults.json` traz edições padrão do projeto
-(as suas prevalecem). Não coloque ali dados pessoais: o repositório é público.
+(as suas prevalecem). Só entram ali marcas grandes e genéricas (Adidas, Nuuvem, Samsung...). Não coloque dados pessoais, como comércios do seu bairro, escola, saúde ou pets: o repositório é público. Essas edições ficam só no seu aparelho e vão no backup.
 
 ## Marca e fonte
 
@@ -107,8 +107,8 @@ meses, datas e valores seguem o idioma. Categorias criadas por você mantêm o n
 
 Com mais de 6 faturas, as pílulas ficam numa seção "Faturas (N)" recolhida; ao expandir, aparecem todas (0.32).
 
-## Instalação do PWA (0.39)
+## Instalação do PWA (0.41)
 
-A cada carregamento o app pergunta ao navegador se está instalado (`getInstalledRelatedApps`, com `related_applications` apontando para `https://pfm.cash/manifest.webmanifest`). Se estiver, o botão "Instalar app" fica escondido; se não, ele segue o evento `beforeinstallprompt`. Também some ao rodar como PWA. Se mudar o domínio, atualize a URL em `related_applications` no manifest. Uma página web não consegue abrir o PWA instalado, então não há botão "Abrir app".
+No Chrome do celular, `getInstalledRelatedApps` responde vazio e `beforeinstallprompt` continua disparando mesmo com o PWA instalado, então o app lembra sozinho: ao rodar como PWA ou ao aceitar a instalação grava a marca `pfm.pwaInstalled` em localStorage (compartilhado com o navegador). Com a marca, o botão "Instalar app" fica escondido no navegador e o rodapé mostra "· Instalar de novo" (para quem desinstalou): ele apaga a marca e oferece a instalação. Uma página web não consegue abrir o PWA instalado, então não há botão "Abrir app".
 
 Para diagnóstico, abra o site com `?debug` no endereço: aparece uma faixa com a origem, o modo de exibição e a resposta do navegador sobre a instalação.
