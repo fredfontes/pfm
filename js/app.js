@@ -459,11 +459,6 @@ $('charts').addEventListener('click', ev => {
   if (leg) { evoSel = evoSel === leg.dataset.cat ? null : leg.dataset.cat; paintEvo(); return; }
   const g = ev.target.closest('.bar-col');
   if (!g) return;
-  const seg = ev.target.closest('.evo-bar i');
-  if (seg) { // segmento: destaca a categoria; no mês já selecionado alterna, noutro mês seleciona o mês
-    if (selectedMonth === g.dataset.month) { evoSel = evoSel === seg.dataset.cat ? null : seg.dataset.cat; paintEvo(); return; }
-    evoSel = seg.dataset.cat;
-  }
   selectedMonth = selectedMonth === g.dataset.month ? null : g.dataset.month;
   if (selectedMonth) histYear = selectedMonth.slice(0, 4);
   monthChosen = true;
