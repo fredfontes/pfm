@@ -29,6 +29,7 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 .summary { display: grid; gap: 16px; }
 .summary:empty, .subs:empty { display: none; }
 .total { display: grid; gap: 4px; }
+.total > :first-child { margin-bottom: 8px; }
 
 .logo { flex: none; width: 36px; height: 36px; border-radius: 50%; display: inline-grid; place-items: center; overflow: hidden; font-size: 13px; font-weight: 700; }
 .logo svg { width: 20px; height: 20px; }
@@ -157,21 +158,20 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 .legend li { display: flex; align-items: center; gap: 8px; }
 .legend i { flex: none; width: 12px; height: 12px; border-radius: 3px; }
 .legend span { flex: 1; }
+.legend span, .donut .legend b { font-size: 13px; }
 .legend-inline { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; flex: none; }
 .legend-inline span { flex: none; font-size: 13px; }
 .chart-scroll { overflow-x: auto; }
-.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.card-head h3 { margin: 0; }
-.pill-select { appearance: none; -webkit-appearance: none; font: inherit; font-size: 14px; font-weight: 500; color: #0b3a8c; max-width: 100%;
-  background: #d3e3fd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230b3a8c' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 8px center / 20px;
-  border: 0; border-radius: 12px; padding: 9px 32px 9px 14px; cursor: pointer; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 24px; margin-bottom: 12px; }
+.card-head h3 { margin: 0; min-width: 0; }
+.card-head .pill-select { flex: none; }
+.pill-select { appearance: none; -webkit-appearance: none; font: inherit; font-size: 13px; font-weight: 500; color: #0b3a8c; max-width: 100%;
+  background: #d3e3fd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230b3a8c' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 6px center / 20px;
+  border: 0; border-radius: 999px; padding: 8px 30px 8px 12px; margin: -6px 0; cursor: pointer; }
 .pill-select:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
 /* Evolução por categoria: barras em HTML/CSS; a largura acompanha o cartão, com teto por barra (o tamanho de 2 meses) */
-.evo { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px; padding-top: 30px; min-width: calc(var(--n) * var(--colmin, 34px) + 62px); }
-.evo-y, .evo-plot { position: relative; height: 190px; }
-.evo-y { min-width: 50px; }
-.evo.dense .evo-y { min-width: 34px; }
-.evo-yl { position: absolute; right: 0; transform: translateY(50%); font-size: 11px; color: #5b5e66; white-space: nowrap; }
+.evo { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 30px; min-width: calc(var(--n) * var(--colmin, 34px)); }
+.evo-plot { position: relative; height: 190px; }
 .evo-grid, .evo-cols { position: absolute; inset: 0; }
 .evo-gl { position: absolute; left: 0; right: 0; border-top: 1px dashed #cdd3e3; }
 .evo-cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); z-index: 1; }
@@ -187,7 +187,7 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 .bar-col.sel .evo-val { background: #d3e3fd; color: #0b3a8c; border-radius: 10px; padding: 1px 8px; font-weight: 500; transform: translate(-50%, -6px); }
 .evo-avg { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--md-sys-color-primary); z-index: 2; pointer-events: none; }
 .evo-avg span { position: absolute; right: 0; top: 0; transform: translateY(-50%); background: #d3e3fd; color: #0b3a8c; border-radius: 10px; padding: 1px 8px; font-size: 11px; font-weight: 500; white-space: nowrap; }
-.evo-x { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 8px; }
+.evo-x { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 8px; }
 .evo-xl { font-size: 12px; color: #44474e; white-space: nowrap; }
 .evo-xl span { padding: 2px 8px; border-radius: 10px; }
 .evo-xl.sel span { background: #d3e3fd; color: #0b3a8c; font-weight: 500; }

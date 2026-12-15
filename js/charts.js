@@ -73,9 +73,8 @@ export function evolutionHtml({ months, series }, cats, selected) {
   const withYear = n <= 3 || multiYear;
   const lbl = m => (withYear ? monthShort(m) : monthName(+m.slice(5, 7) - 1));
   const colMin = multiYear ? 40 : dense ? 22 : 34;
-  let y = '', grid = '', cols = '', xs = '';
+  let grid = '', cols = '', xs = '';
   for (const tk of ticks) {
-    y += `<span class="evo-yl" style="bottom:${pct(tk)}%">${esc(fmtMoney(tk, n))}</span>`;
     if (tk > 0) grid += `<i class="evo-gl" style="bottom:${pct(tk)}%"></i>`;
   }
   months.forEach((m, i) => {
@@ -95,7 +94,6 @@ export function evolutionHtml({ months, series }, cats, selected) {
   });
   const avgPill = esc(t('charts.avg', { value: fmtMoney(avg, n) }));
   return `<div class="evo${dense ? ' dense' : ''}" style="--n:${n};--colmin:${colMin}px" role="group" aria-label="${esc(t('charts.evoAria'))}">` +
-    `<div class="evo-y">${y}</div>` +
     `<div class="evo-plot"><div class="evo-grid">${grid}</div><div class="evo-cols">${cols}</div>` +
     `<div class="evo-avg" style="bottom:${pct(avg)}%"><span>${avgPill}</span></div></div>` +
     `<div class="evo-x">${xs}</div></div>`;

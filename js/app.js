@@ -270,7 +270,7 @@ async function render() {
   // Total acumulado + categorias expansíveis
   const nInv = new Set(shown.map(r => r.invoiceId)).size;
   $('summary').innerHTML =
-    `<div class="card total"><div class="md-typescale-label-large">${selectedMonth ? t('sum.totalOf', { month: monthLabel(selectedMonth + '-01') }) : t('sum.total')}</div>` +
+    `<div class="card total"><div class="md-typescale-title-medium">${selectedMonth ? t('sum.totalOf', { month: monthLabel(selectedMonth + '-01') }) : t('sum.total')}</div>` +
     `<div class="md-typescale-display-small">${brl(net)}</div>` +
     `<div class="md-typescale-body-small muted">${selectedMonth ? '' : (nInv === 1 ? t('sum.invoiceOne') : t('sum.invoiceMany', { n: nInv })) + ' · '}${tp('sum.count', shown.length)}</div></div>` +
     `<div class="card cats"><h3 class="md-typescale-title-medium">${t('sum.cats')}</h3>` +

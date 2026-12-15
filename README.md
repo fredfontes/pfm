@@ -8,7 +8,7 @@ Tudo roda no navegador: nenhum arquivo é enviado a servidor. Os dados ficam no 
 - Endereço: https://pfm.cash (os dados ficam por domínio: ao mudar de endereço, leve-os com o backup)
 - Material 3 (Material Web via esm.run)
 - Detecção automática do tipo de arquivo e do banco
-- Versão atual: 0.43
+- Versão atual: 0.44
 
 ## Suporte por banco
 
@@ -108,6 +108,8 @@ meses, datas e valores seguem o idioma. Categorias criadas por você mantêm o n
 Com mais de 6 faturas, as pílulas ficam numa seção "Faturas (N)" recolhida; ao expandir, aparecem todas (0.32).
 
 ## Evolução por categoria e ano do histórico (0.43)
+
+(0.44: sem rótulos de valor no eixo esquerdo, menus arredondados, títulos de cartão com o mesmo tamanho e espaçamento, legenda da rosca no tamanho da legenda das barras.)
 
 - **Histórico por mês** tem um menu de ano no canto superior direito. O padrão é o ano atual, se tiver fatura; senão o anterior; senão o seguinte. "Todos os meses" soma só o ano escolhido, e a rosca, o total e as categorias seguem o ano.
 - **Evolução por categoria**: barras empilhadas em HTML/CSS que ocupam a largura do cartão, com largura máxima por barra (a de 2 meses). Eixo vertical com grade tracejada, linha de média com etiqueta, mês selecionado em destaque (clique/toque numa barra seleciona o mês) e menu de período ("Ano 2026: R$ ..." ou "Todos os meses" se houver mais de um ano). A partir de 8 meses os valores viram milhares abreviados (R$ 5,4k, truncado); a partir de 11 meses as barras perdem o "R$".
