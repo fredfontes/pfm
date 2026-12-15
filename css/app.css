@@ -148,7 +148,7 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 
 /* Gráficos */
 .charts:empty { display: none; }
-.charts { display: grid; gap: 16px; }
+.charts, .summary { display: grid; gap: 24px; }
 .charts h3 { margin: 0 0 12px; }
 .donut { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 .donut-svg { width: 200px; height: 200px; flex: none; margin: 0 auto; }
