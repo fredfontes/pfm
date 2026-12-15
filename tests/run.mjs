@@ -501,7 +501,7 @@ eq([isPasswordError({ name: 'PasswordException', code: 1 }), isPasswordError(new
 
 // Gráficos
 {
-  const { categoryByMonth, donutHtml, stackedBarsSvg } = await import('../js/charts.js');
+  const { categoryByMonth, donutHtml, evolutionHtml, niceScale, evoForYear, fmtMoney } = await import('../js/charts.js');
   const invs = [{ id: 'a', refDate: '2026-10-10' }, { id: 'b', refDate: '2026-11-10' }];
   const rows = [{ invoiceId: 'a', cat: 'compras', amount: 100 }, { invoiceId: 'a', cat: 'lazer', amount: 40 },
     { invoiceId: 'b', cat: 'compras', amount: 60 }, { invoiceId: 'b', cat: 'lazer', amount: -5 }];
@@ -509,7 +509,14 @@ eq([isPasswordError({ name: 'PasswordException', code: 1 }), isPasswordError(new
   eq(e.months, ['2026-10', '2026-11'], 'categoryByMonth: meses em ordem cronológica');
   eq(e.series.map(s => [s.cat, s.values]), [['compras', [100, 60]], ['lazer', [40, 0]]], 'categoryByMonth: séries por categoria (estorno não entra)');
   const cats = { compras: { name: 'Compras', color: '#a142f4' }, lazer: { name: 'Lazer', color: '#f9ab00' } };
-  eq(/<svg/.test(stackedBarsSvg(e, cats, '2026-11')) && (stackedBarsSvg(e, cats).match(/class="bar-col/g) || []).length === 2, true, 'stackedBarsSvg: uma coluna por mês');
+  const h2 = evolutionHtml(e, cats, '2026-11');
+  eq([(h2.match(/class="bar-col(?! evo-xl)/g) || []).length, /bar-col sel" data-month="2026-11"/.test(h2), /Média/.test(h2)], [2, true, true], 'evolutionHtml: uma coluna por mês, mês em destaque e média');
+  eq(niceScale(5460).ticks, [0, 2000, 4000, 6000], 'niceScale: 5460 -> 0..6000 de 2000 em 2000');
+  eq(niceScale(1875).top >= 1875 && niceScale(0).top, [true, 1].every(Boolean) ? 1 : 0, 'niceScale: topo cobre o máximo e zero não quebra');
+  eq([fmtMoney(5460, 7).replace(/\s/g, ' '), fmtMoney(5460, 8).replace(/\s/g, ' '), fmtMoney(43900, 12).replace(/\s/g, ' '), fmtMoney(850, 12).replace(/\s/g, ' ')],
+    ['R$ 5.460', 'R$ 5,4k', 'R$ 43,9k', 'R$ 850'], 'valores abreviados a partir de 8 meses');
+  const ey = evoForYear({ months: ['2025-12', '2026-01', '2026-02'], series: [{ cat: 'compras', values: [10, 20, 30], total: 60 }] }, '2026');
+  eq([ey.months, ey.series[0].values, ey.series[0].total], [['2026-01', '2026-02'], [20, 30], 50], 'evoForYear: só os meses do ano');
   const d = donutHtml([{ cat: 'compras', total: 75 }, { cat: 'lazer', total: 25 }], cats, 'nov/2026');
   eq([/75%/.test(d), /25%/.test(d), (d.match(/<path/g) || []).length], [true, true, 2], 'donutHtml: legenda e 2 fatias');
   eq(/<circle/.test(donutHtml([{ cat: 'compras', total: 10 }], cats, 'x')), true, 'donutHtml: categoria única vira anel completo');
@@ -517,7 +524,9 @@ eq([isPasswordError({ name: 'PasswordException', code: 1 }), isPasswordError(new
 }
 
 {
-  const { pickDefaultMonth } = await import('../js/report.js');
+  const { pickDefaultMonth, pickDefaultYear } = await import('../js/report.js');
+  eq([pickDefaultYear([2025, 2026], 2026), pickDefaultYear([2025], 2026), pickDefaultYear([2027], 2026), pickDefaultYear([2024, 2027], 2026), pickDefaultYear([2027, 2028], 2026), pickDefaultYear([], 2026)],
+    [2026, 2025, 2027, 2027, 2027, null], 'pickDefaultYear: atual, senão anterior, senão seguinte');
   const ms = [{ month: '2026-11' }, { month: '2026-10' }];
   eq(pickDefaultMonth(ms, '2026-10-20'), '2026-10', 'mês padrão: o atual, se tiver fatura');
   eq(pickDefaultMonth(ms, '2026-12-05'), '2026-11', 'mês padrão: sem fatura do mês atual, o mais recente');

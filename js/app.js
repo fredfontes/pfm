@@ -4,11 +4,11 @@ import { extractPages, pagesToText, hasText, ocrPages, isPasswordError } from '.
 import { detectSubscriptions, CATEGORIES } from './categories.js';
 import { saveTx, allTx, allRules, allInvoices, saveInvoice, deleteInvoice, clearAll, exportBackup, importBackup, allOverrides, saveOverride, deleteOverride, allCategories, saveCategory } from './db.js';
 import { brandFor } from './brands.js';
-import { categorizeAll, groupByCategory, invoiceStats, invoiceLabel, fmtDate, monthLabel, monthlyTotals, monthOfRow, pickDefaultMonth } from './report.js';
+import { categorizeAll, groupByCategory, invoiceStats, invoiceLabel, fmtDate, monthLabel, monthlyTotals, monthOfRow, pickDefaultMonth, pickDefaultYear } from './report.js';
 import { VERSION } from './version.js';
 import { t, tp, brl, lang } from './i18n.js';
 import { sumRows } from './normalize.js';
-import { categoryByMonth, stackedBarsSvg, donutHtml, legendHtml } from './charts.js';
+import { categoryByMonth, evolutionHtml, evoForYear, pillSelectHtml, fmtMoney, donutHtml, legendHtml } from './charts.js';
 import { overrideKey, applyOverrides, buildOverride, mergeOverrides, allCategoryList, makeCategory, findCategoryByName } from './overrides.js';
 
 const $ = id => document.getElementById(id);
@@ -28,6 +28,8 @@ let selectedId = null;
 let selectedMonth = null; // 'YYYY-MM' ou null = todos os meses
 const INVOICE_GROUP_MIN = 6;
 let invGroupOpen = false;
+let histYear = null;       // ano do histórico escolhido (null = padrão)
+let evoYear = null;        // período do gráfico de evolução ('all', 'YYYY' ou null = padrão)
 let monthChosen = false;   // já escolheu (ou recebeu o padrão) neste carregamento
 
 // Padrões que acompanham o projeto (data/defaults.json): edições e categorias; as da pessoa vencem.
@@ -222,41 +224,55 @@ async function render() {
   const invById = new Map(live.map(i => [i.id, i]));
   const months = monthlyTotals(rows, live);
   const today = new Date(), curMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-  // Padrão: mês atual (ou o mais recente com fatura) já selecionado; "Todos os meses" continua a um toque
-  if (!monthChosen && months.length) { selectedMonth = pickDefaultMonth(months, `${curMonth}-01`); monthChosen = true; }
-  if (selectedMonth && !months.some(m => m.month === selectedMonth)) selectedMonth = pickDefaultMonth(months, `${curMonth}-01`);
-  const maxMonth = Math.max(...months.map(m => Math.abs(m.total)), 1);
+  const curYear = today.getFullYear();
+  const years = [...new Set(months.map(m => m.month.slice(0, 4)))].sort().reverse();
+  // Ano do histórico: o escolhido; senão o atual se tiver fatura, depois o anterior, depois o seguinte
+  const yearNow = histYear && years.includes(histYear) ? histYear : String(pickDefaultYear(years, curYear));
+  const monthsY = months.filter(m => m.month.startsWith(yearNow));
+  // Padrão: mês atual (ou o mais recente com fatura do ano) já selecionado; "Todos os meses" continua a um toque
+  if (!monthChosen && monthsY.length) { selectedMonth = pickDefaultMonth(monthsY, `${curMonth}-01`); monthChosen = true; }
+  if (selectedMonth && !monthsY.some(m => m.month === selectedMonth)) selectedMonth = pickDefaultMonth(monthsY, `${curMonth}-01`);
+  const maxMonth = Math.max(...monthsY.map(m => Math.abs(m.total)), 1);
   // A rolagem lateral das faixas (meses e gráfico de barras) não pode voltar ao começo quando a tela é redesenhada
   const keepScroll = sel => { const e = document.querySelector(sel); return e ? e.scrollLeft : 0; };
   const monthScroll = keepScroll('.month-list'), evoScroll = keepScroll('.chart-scroll');
-  $('months').innerHTML = months.length > 1 || selectedMonth
-    ? `<div class="card"><h3 class="md-typescale-title-medium">${t('months.title')}</h3><div class="month-list">` +
-      `<button class="month" type="button" data-month="" aria-pressed="${!selectedMonth}"><small>${t('months.all')}</small><b>${brl(months.reduce((a, m) => a + m.total, 0))}</b><span class="bar"><i style="width:100%"></i></span></button>` +
-      months.map(m => `<button class="month${m.month === curMonth ? ' current' : ''}" type="button" data-month="${m.month}" aria-pressed="${m.month === selectedMonth}"><small>${monthLabel(m.month + '-01')}${m.month === curMonth ? t('months.current') : ''}</small><b>${brl(m.total)}</b><span class="bar"><i style="width:${(Math.abs(m.total) / maxMonth * 100).toFixed(1)}%"></i></span></button>`).join('') +
+  const yearSelect = pillSelectHtml(years.map(y => ({ value: y, label: t('charts.year', { year: y }) })), yearNow, 'hist-year', 'months.yearAria');
+  $('months').innerHTML = monthsY.length > 1 || selectedMonth || years.length > 1
+    ? `<div class="card"><div class="card-head"><h3 class="md-typescale-title-medium">${t('months.title')}</h3>${yearSelect}</div><div class="month-list">` +
+      `<button class="month" type="button" data-month="" aria-pressed="${!selectedMonth}"><small>${t('months.all')}</small><b>${brl(monthsY.reduce((a, m) => a + m.total, 0))}</b><span class="bar"><i style="width:100%"></i></span></button>` +
+      monthsY.map(m => `<button class="month${m.month === curMonth ? ' current' : ''}" type="button" data-month="${m.month}" aria-pressed="${m.month === selectedMonth}"><small>${monthLabel(m.month + '-01')}${m.month === curMonth ? t('months.current') : ''}</small><b>${brl(m.total)}</b><span class="bar"><i style="width:${(Math.abs(m.total) / maxMonth * 100).toFixed(1)}%"></i></span></button>`).join('') +
       `</div></div>`
     : '';
-  const shown = selectedMonth ? rows.filter(r => monthOfRow(r, invById) === selectedMonth) : rows;
+  const inYear = r => (monthOfRow(r, invById) || '').startsWith(yearNow);
+  const shown = selectedMonth ? rows.filter(r => monthOfRow(r, invById) === selectedMonth) : rows.filter(inYear);
   const { groups, grand, net } = groupByCategory(shown);
 
   // Gráficos: rosca do mês escolhido (ou do mais recente) e evolução por categoria
-  const pieRows = selectedMonth ? rows.filter(r => monthOfRow(r, invById) === selectedMonth) : rows;
-  const pieLabel = selectedMonth ? monthLabel(selectedMonth + '-01') : t('charts.allPeriod');
+  const pieRows = shown;
+  const allLabel = years.length > 1 ? yearNow : null;
+  const pieLabel = selectedMonth ? monthLabel(selectedMonth + '-01') : (allLabel || t('charts.allPeriod'));
   const pie = groupByCategory(pieRows).groups.map(g => ({ cat: g.cat, total: g.total }));
-  const evo = categoryByMonth(rows, live);
+  const evoAll = categoryByMonth(rows, live);
+  const evoNow = evoYear && (evoYear === 'all' ? years.length > 1 : years.includes(evoYear)) ? evoYear : yearNow;
+  const evo = evoForYear(evoAll, evoNow);
+  const evoOptions = [...years.map(y => ({ value: y, sub: evoForYear(evoAll, y), label: t('charts.year', { year: y }) })),
+    ...(years.length > 1 ? [{ value: 'all', sub: evoAll, label: t('charts.allMonths') }] : [])]
+    .map(o => ({ value: o.value, label: `${o.label}: ${fmtMoney(o.sub.series.reduce((a, x) => a + x.total, 0), o.sub.months.length)}` }));
   sliceHover = null; sliceSel = null;
   $('charts').innerHTML =
-    (pie.length ? `<div class="card"><h3 class="md-typescale-title-medium">${t('charts.pie', { label: pieLabel })}</h3>${donutHtml(pie, catById, selectedMonth ? pieLabel : t('charts.all'))}</div>` : '') +
-    (evo.months.length > 1 ? `<div class="card"><h3 class="md-typescale-title-medium">${t('charts.evo')}</h3><div class="chart-scroll">${stackedBarsSvg(evo, catById, selectedMonth)}</div>${legendHtml(evo.series, catById)}</div>` : '');
+    (pie.length ? `<div class="card"><h3 class="md-typescale-title-medium">${t('charts.pie', { label: pieLabel })}</h3>${donutHtml(pie, catById, selectedMonth ? pieLabel : (allLabel || t('charts.all')))}</div>` : '') +
+    (evoAll.months.length > 1 ? `<div class="card"><div class="card-head"><h3 class="md-typescale-title-medium">${t('charts.evo')}</h3>${pillSelectHtml(evoOptions, evoNow, 'evo-year', 'charts.periodAria')}</div><div class="chart-scroll">${evolutionHtml(evo, catById, selectedMonth)}</div>${legendHtml(evo.series, catById)}</div>` : '');
 
   const restoreScroll = (sel, x) => { const e = document.querySelector(sel); if (e && x) e.scrollLeft = x; };
   restoreScroll('.month-list', monthScroll);
   restoreScroll('.chart-scroll', evoScroll);
 
   // Total acumulado + categorias expansíveis
+  const nInv = new Set(shown.map(r => r.invoiceId)).size;
   $('summary').innerHTML =
     `<div class="card total"><div class="md-typescale-label-large">${selectedMonth ? t('sum.totalOf', { month: monthLabel(selectedMonth + '-01') }) : t('sum.total')}</div>` +
     `<div class="md-typescale-display-small">${brl(net)}</div>` +
-    `<div class="md-typescale-body-small muted">${selectedMonth ? '' : (live.length === 1 ? t('sum.invoiceOne') : t('sum.invoiceMany', { n: live.length })) + ' · '}${tp('sum.count', shown.length)}</div></div>` +
+    `<div class="md-typescale-body-small muted">${selectedMonth ? '' : (nInv === 1 ? t('sum.invoiceOne') : t('sum.invoiceMany', { n: nInv })) + ' · '}${tp('sum.count', shown.length)}</div></div>` +
     `<div class="card cats"><h3 class="md-typescale-title-medium">${t('sum.cats')}</h3>` +
     groups.map(g => {
       const c = catById[g.cat];
@@ -439,6 +455,7 @@ $('charts').addEventListener('click', ev => {
   const g = ev.target.closest('.bar-col');
   if (!g) return;
   selectedMonth = selectedMonth === g.dataset.month ? null : g.dataset.month;
+  if (selectedMonth) histYear = selectedMonth.slice(0, 4);
   monthChosen = true;
   selectedId = null;
   render();
@@ -479,6 +496,18 @@ $('charts').addEventListener('keydown', ev => {
 $('charts').addEventListener('keydown', ev => {
   const g = ev.target.closest('.bar-col');
   if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+});
+$('charts').addEventListener('change', ev => {
+  const sel = ev.target.closest('.evo-year');
+  if (!sel) return;
+  evoYear = sel.value;
+  render();
+});
+$('months').addEventListener('change', ev => {
+  const sel = ev.target.closest('.hist-year');
+  if (!sel) return;
+  histYear = sel.value;
+  render();
 });
 $('months').addEventListener('click', ev => {
   const b = ev.target.closest('.month');

@@ -61,6 +61,11 @@ const DICT = {
     'charts.allPeriod': 'todos os meses',
     'charts.all': 'Todos',
     'charts.evo': 'Evolução por categoria',
+    'charts.year': 'Ano {year}',
+    'charts.allMonths': 'Todos os meses',
+    'charts.avg': 'Média {value}',
+    'charts.periodAria': 'Período do gráfico',
+    'months.yearAria': 'Ano do histórico',
     'charts.evoAria': 'Gastos por categoria em cada mês',
     'charts.pieAria': 'Gastos por categoria em {label}',
     'sum.total': 'Total acumulado',
@@ -148,6 +153,11 @@ const DICT = {
     'charts.allPeriod': 'all months',
     'charts.all': 'All',
     'charts.evo': 'Category trend',
+    'charts.year': 'Year {year}',
+    'charts.allMonths': 'All months',
+    'charts.avg': 'Avg {value}',
+    'charts.periodAria': 'Chart period',
+    'months.yearAria': 'History year',
     'charts.evoAria': 'Spending by category in each month',
     'charts.pieAria': 'Spending by category in {label}',
     'sum.total': 'Total so far',
@@ -203,6 +213,12 @@ export const catName = (id, fallback) => (DICT[lang][`cat.${id}`] || fallback ||
 export const tp = (key, n, params = {}) => t(n === 1 && (DICT[lang][`${key}One`] || DICT.pt[`${key}One`]) ? `${key}One` : key, { n, ...params });
 
 export const brl = n => n.toLocaleString(locale, { style: 'currency', currency: 'BRL' });
+// Valor abreviado em milhares: 5460 -> 'R$ 5,4k' (pt) / 'R$ 5.4k' (en); abaixo de mil, o número inteiro
+export const brlCompact = (n, symbol = true) => {
+  const sym = symbol ? 'R$\u00a0' : '';
+  const a = Math.abs(n);
+  return sym + (a < 1000 ? Math.round(n).toLocaleString(locale) : `${(Math.floor(a / 100) / 10 * Math.sign(n)).toLocaleString(locale, { maximumFractionDigits: 1 })}k`);
+};
 export const brlShort = n => n.toLocaleString(locale, { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
 // Meses abreviados: pt 'out/2026', en 'Oct 2026'

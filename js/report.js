@@ -84,3 +84,12 @@ export function pickDefaultMonth(months, todayISO) {
   if (months.some(m => m.month === cur)) return cur;
   return months.length ? months[0].month : null;
 }
+
+// Ano padrão do histórico: o atual se tiver fatura; senão o anterior; senão o seguinte; senão o mais próximo.
+export function pickDefaultYear(years, curYear) {
+  const ys = [...new Set(years.map(Number))].sort((a, b) => a - b);
+  if (!ys.length) return null;
+  for (const y of [curYear, curYear - 1, curYear + 1]) if (ys.includes(y)) return y;
+  const past = ys.filter(y => y < curYear);
+  return past.length ? past[past.length - 1] : ys[0];
+}

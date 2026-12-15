@@ -160,13 +160,43 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 .legend-inline { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; flex: none; }
 .legend-inline span { flex: none; font-size: 13px; }
 .chart-scroll { overflow-x: auto; }
-.chart-svg { display: block; }
-.chart-lbl { font-size: 11px; fill: #44474e; }
-.chart-val { font-size: 10px; fill: #1b1b1f; }
-.bar-col { cursor: pointer; }
-.bar-col:hover rect:not([fill="transparent"]), .bar-col.sel rect:not([fill="transparent"]) { opacity: .8; }
-.bar-col.sel .chart-lbl { font-weight: 700; fill: var(--md-sys-color-primary); }
-.bar-col:focus-visible { outline: 2px solid var(--md-sys-color-primary); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.card-head h3 { margin: 0; }
+.pill-select { appearance: none; -webkit-appearance: none; font: inherit; font-size: 14px; font-weight: 500; color: #0b3a8c; max-width: 100%;
+  background: #d3e3fd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230b3a8c' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 8px center / 20px;
+  border: 0; border-radius: 12px; padding: 9px 32px 9px 14px; cursor: pointer; }
+.pill-select:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+/* Evolução por categoria: barras em HTML/CSS; a largura acompanha o cartão, com teto por barra (o tamanho de 2 meses) */
+.evo { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px; padding-top: 30px; min-width: calc(var(--n) * var(--colmin, 34px) + 62px); }
+.evo-y, .evo-plot { position: relative; height: 190px; }
+.evo-y { min-width: 50px; }
+.evo.dense .evo-y { min-width: 34px; }
+.evo-yl { position: absolute; right: 0; transform: translateY(50%); font-size: 11px; color: #5b5e66; white-space: nowrap; }
+.evo-grid, .evo-cols { position: absolute; inset: 0; }
+.evo-gl { position: absolute; left: 0; right: 0; border-top: 1px dashed #cdd3e3; }
+.evo-cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); z-index: 1; }
+.bar-col { display: flex; justify-content: center; cursor: pointer; min-width: 0; }
+.evo-slot { position: relative; width: min(76%, 84px); height: 100%; }
+.evo-track { position: absolute; inset: 0; border-radius: 8px; background: rgba(26, 115, 232, .07); }
+.bar-col.sel .evo-track { background: rgba(26, 115, 232, .16); }
+.evo-barwrap { position: absolute; left: 0; right: 0; bottom: 0; }
+.evo-bar { display: flex; flex-direction: column-reverse; height: 100%; border-radius: 4px 4px 0 0; overflow: hidden; }
+.evo-bar i { display: block; flex: none; }
+.bar-col:hover .evo-bar { opacity: .85; }
+.evo-val { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -4px); font-size: 11px; letter-spacing: -.2px; white-space: nowrap; color: #1b1b1f; }
+.bar-col.sel .evo-val { background: #d3e3fd; color: #0b3a8c; border-radius: 10px; padding: 1px 8px; font-weight: 500; transform: translate(-50%, -6px); }
+.evo-avg { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--md-sys-color-primary); z-index: 2; pointer-events: none; }
+.evo-avg span { position: absolute; right: 0; top: 0; transform: translateY(-50%); background: #d3e3fd; color: #0b3a8c; border-radius: 10px; padding: 1px 8px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+.evo-x { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 8px; }
+.evo-xl { font-size: 12px; color: #44474e; white-space: nowrap; }
+.evo-xl span { padding: 2px 8px; border-radius: 10px; }
+.evo-xl.sel span { background: #d3e3fd; color: #0b3a8c; font-weight: 500; }
+.evo.dense .evo-val { font-size: 10px; transform: translate(-50%, -3px); }
+.evo.dense .bar-col.sel .evo-val { padding: 1px 5px; }
+.evo.dense .evo-xl { font-size: 11px; }
+.evo.dense .evo-xl span { padding: 2px 4px; }
+.evo-slot, .evo-slot * { min-width: 0; }
+.bar-col:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; border-radius: 8px; }
 .month.current { border-width: 2px; border-color: var(--md-sys-color-primary); padding: 9px 11px; }
 .month.current small { color: var(--md-sys-color-primary); font-weight: 500; }
 .brand-full { font-family: 'Poppins PFM', Poppins, system-ui, sans-serif; font-weight: 500; font-size: 19px; letter-spacing: 0; margin-left: -6px; }
