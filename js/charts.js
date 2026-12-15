@@ -65,7 +65,7 @@ export function evolutionHtml({ months, series }, cats, selected) {
   const n = months.length;
   if (!n) return '';
   const totals = months.map((_, i) => series.reduce((a, s) => a + s.values[i], 0));
-  const { top, ticks } = niceScale(Math.max(...totals, 0));
+  const { top } = niceScale(Math.max(...totals, 0));
   const avg = totals.reduce((a, b) => a + b, 0) / n;
   const pct = v => (v / top * 100).toFixed(2);
   const dense = n >= COMPACT_FROM, noSym = n >= NO_SYMBOL_FROM;
@@ -73,10 +73,7 @@ export function evolutionHtml({ months, series }, cats, selected) {
   const withYear = n <= 3 || multiYear;
   const lbl = m => (withYear ? monthShort(m) : monthName(+m.slice(5, 7) - 1));
   const colMin = multiYear ? 40 : dense ? 22 : 34;
-  let grid = '', cols = '', xs = '';
-  for (const tk of ticks) {
-    if (tk > 0) grid += `<i class="evo-gl" style="bottom:${pct(tk)}%"></i>`;
-  }
+  let cols = '', xs = '';
   months.forEach((m, i) => {
     const total = totals[i], sel = m === selected;
     const name = monthLabel(m + '-01');
@@ -85,16 +82,16 @@ export function evolutionHtml({ months, series }, cats, selected) {
       const v = s.values[i];
       if (!v) continue;
       const c = cats[s.cat] || { name: s.cat, color: '#80868b' };
-      segs += `<i style="height:${(v / total * 100).toFixed(2)}%;background:${esc(c.color)}" title="${esc(c.name)}: ${esc(brlFull(v))}"></i>`;
+      segs += `<i data-cat="${esc(s.cat)}" style="height:${(v / total * 100).toFixed(2)}%;background:${esc(c.color)}" title="${esc(c.name)}: ${esc(brlFull(v))}"></i>`;
     }
     cols += `<div class="bar-col${sel ? ' sel' : ''}" data-month="${m}" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${esc(name)}: ${esc(brlFull(total))}">` +
-      `<div class="evo-slot"><i class="evo-track"></i><div class="evo-barwrap" style="height:${pct(total)}%">` +
+      `<div class="evo-slot"><div class="evo-barwrap" style="height:${pct(total)}%">` +
       `<span class="evo-val">${esc(fmtMoney(total, n, !noSym))}</span><div class="evo-bar">${segs}</div></div></div></div>`;
     xs += `<div class="bar-col evo-xl${sel ? ' sel' : ''}" data-month="${m}" aria-hidden="true"><span>${esc(lbl(m))}</span></div>`;
   });
   const avgPill = esc(t('charts.avg', { value: fmtMoney(avg, n) }));
   return `<div class="evo${dense ? ' dense' : ''}" style="--n:${n};--colmin:${colMin}px" role="group" aria-label="${esc(t('charts.evoAria'))}">` +
-    `<div class="evo-plot"><div class="evo-grid">${grid}</div><div class="evo-cols">${cols}</div>` +
+    `<div class="evo-plot"><div class="evo-cols">${cols}</div>` +
     `<div class="evo-avg" style="bottom:${pct(avg)}%"><span>${avgPill}</span></div></div>` +
     `<div class="evo-x">${xs}</div></div>`;
 }
@@ -130,10 +127,10 @@ export function donutHtml(items, cats, centerLabel) {
   return `<div class="donut">${svg}<ul class="legend">${legend}</ul></div>`;
 }
 
-// Legenda das cores do gráfico de barras
+// Legenda das cores do gráfico de barras: passar o mouse (ou foco) destaca a categoria; clicar/tocar a seleciona e mostra o total dela
 export function legendHtml(series, cats) {
   return `<ul class="legend legend-inline">` + series.map(s => {
     const c = cats[s.cat] || { name: s.cat, color: '#80868b' };
-    return `<li><i style="background:${esc(c.color)}"></i><span>${esc(c.name)}</span></li>`;
+    return `<li class="evo-leg" data-cat="${esc(s.cat)}" tabindex="0" role="button"><i style="background:${esc(c.color)}"></i><span>${esc(c.name)}</span><small class="leg-val">${esc(brlFull(s.total))}</small></li>`;
   }).join('') + '</ul>';
 }

@@ -172,17 +172,19 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 /* Evolução por categoria: barras em HTML/CSS; a largura acompanha o cartão, com teto por barra (o tamanho de 2 meses) */
 .evo { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 30px; min-width: calc(var(--n) * var(--colmin, 34px)); }
 .evo-plot { position: relative; height: 190px; }
-.evo-grid, .evo-cols { position: absolute; inset: 0; }
-.evo-gl { position: absolute; left: 0; right: 0; border-top: 1px dashed #cdd3e3; }
-.evo-cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); z-index: 1; }
+.evo-cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); z-index: 1; }
 .bar-col { display: flex; justify-content: center; cursor: pointer; min-width: 0; }
 .evo-slot { position: relative; width: min(76%, 84px); height: 100%; }
-.evo-track { position: absolute; inset: 0; border-radius: 8px; background: rgba(26, 115, 232, .07); }
-.bar-col.sel .evo-track { background: rgba(26, 115, 232, .16); }
 .evo-barwrap { position: absolute; left: 0; right: 0; bottom: 0; }
 .evo-bar { display: flex; flex-direction: column-reverse; height: 100%; border-radius: 4px 4px 0 0; overflow: hidden; }
 .evo-bar i { display: block; flex: none; }
-.bar-col:hover .evo-bar { opacity: .85; }
+.evo-bar i { transition: opacity .12s; }
+.evo.has-hl .evo-bar i:not(.hl) { opacity: .22; }
+.evo-leg { cursor: pointer; border-radius: 6px; }
+.evo-leg.hl span { font-weight: 700; }
+.evo-leg .leg-val { display: none; font-size: 12px; font-weight: 300; color: #44474e; }
+.evo-leg.sel .leg-val { display: inline; }
+.evo-leg:focus-visible { outline: 2px solid var(--md-sys-color-primary); }
 .evo-val { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -4px); font-size: 11px; letter-spacing: -.2px; white-space: nowrap; color: #1b1b1f; }
 .bar-col.sel .evo-val { background: #d3e3fd; color: #0b3a8c; border-radius: 10px; padding: 1px 8px; font-weight: 500; transform: translate(-50%, -6px); }
 .evo-avg { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--md-sys-color-primary); z-index: 2; pointer-events: none; }
@@ -204,7 +206,7 @@ main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap:
 
 /* Desktop: os dois gráficos lado a lado */
 .charts .card { min-width: 0; }
-.charts .donut .legend { max-width: 300px; }
+.charts .donut .legend { max-width: 300px; margin-left: auto; }
 .chart-svg { margin: 0; }
 @media (min-width: 860px) {
   .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }

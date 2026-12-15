@@ -263,9 +263,12 @@ async function render() {
     (pie.length ? `<div class="card"><h3 class="md-typescale-title-medium">${t('charts.pie', { label: pieLabel })}</h3>${donutHtml(pie, catById, selectedMonth ? pieLabel : (allLabel || t('charts.all')))}</div>` : '') +
     (evoAll.months.length > 1 ? `<div class="card"><div class="card-head"><h3 class="md-typescale-title-medium">${t('charts.evo')}</h3>${pillSelectHtml(evoOptions, evoNow, 'evo-year', 'charts.periodAria')}</div><div class="chart-scroll">${evolutionHtml(evo, catById, selectedMonth)}</div>${legendHtml(evo.series, catById)}</div>` : '');
 
+  if (evoSel && !evo.series.some(x => x.cat === evoSel)) evoSel = null;
+  evoHover = null;
   const restoreScroll = (sel, x) => { const e = document.querySelector(sel); if (e && x) e.scrollLeft = x; };
   restoreScroll('.month-list', monthScroll);
   restoreScroll('.chart-scroll', evoScroll);
+  paintEvo();
 
   // Total acumulado + categorias expansíveis
   const nInv = new Set(shown.map(r => r.invoiceId)).size;
@@ -452,8 +455,15 @@ function selectRow(el) {
   });
 }
 $('charts').addEventListener('click', ev => {
+  const leg = ev.target.closest('.evo-leg');
+  if (leg) { evoSel = evoSel === leg.dataset.cat ? null : leg.dataset.cat; paintEvo(); return; }
   const g = ev.target.closest('.bar-col');
   if (!g) return;
+  const seg = ev.target.closest('.evo-bar i');
+  if (seg) { // segmento: destaca a categoria; no mês já selecionado alterna, noutro mês seleciona o mês
+    if (selectedMonth === g.dataset.month) { evoSel = evoSel === seg.dataset.cat ? null : seg.dataset.cat; paintEvo(); return; }
+    evoSel = seg.dataset.cat;
+  }
   selectedMonth = selectedMonth === g.dataset.month ? null : g.dataset.month;
   if (selectedMonth) histYear = selectedMonth.slice(0, 4);
   monthChosen = true;
@@ -462,6 +472,29 @@ $('charts').addEventListener('click', ev => {
 });
 // Pizza: passar o mouse (ou foco) destaca a fatia; clicar/tocar na categoria ou na fatia a seleciona e mostra o valor gasto dela
 let sliceHover = null, sliceSel = null;
+const canHover = matchMedia('(hover: hover)');
+// Evolução: destaque de categoria (mouse/foco = provisório, clique/toque = fixo)
+let evoHover = null, evoSel = null;
+function paintEvo() {
+  const evo = document.querySelector('#charts .evo');
+  if (!evo) return;
+  const cat = evoHover || evoSel;
+  evo.classList.toggle('has-hl', !!cat);
+  evo.querySelectorAll('.evo-bar i').forEach(i => i.classList.toggle('hl', !!cat && i.dataset.cat === cat));
+  document.querySelectorAll('#charts .evo-leg').forEach(l => {
+    l.classList.toggle('hl', !!cat && l.dataset.cat === cat);
+    l.classList.toggle('sel', !!evoSel && l.dataset.cat === evoSel);
+  });
+}
+const evoTarget = ev => ev.target.closest('.evo-leg, .evo-bar i');
+$('charts').addEventListener('mouseover', ev => { const e = evoTarget(ev); if (canHover.matches && e) { evoHover = e.dataset.cat; paintEvo(); } });
+$('charts').addEventListener('mouseout', ev => { const e = evoTarget(ev); if (canHover.matches && e && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.evo-leg, .evo-bar i'))) { evoHover = null; paintEvo(); } });
+$('charts').addEventListener('focusin', ev => { const e = ev.target.closest('.evo-leg'); if (e) { evoHover = e.dataset.cat; paintEvo(); } });
+$('charts').addEventListener('focusout', ev => { if (ev.target.closest('.evo-leg')) { evoHover = null; paintEvo(); } });
+$('charts').addEventListener('keydown', ev => {
+  const e = ev.target.closest('.evo-leg');
+  if (e && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); e.click(); }
+});
 function paintSlice() {
   const svg = document.querySelector('#charts .donut-svg');
   if (!svg) return;
@@ -476,7 +509,6 @@ function paintSlice() {
   const sl = cat && [...g.children].find(e => e.dataset.cat === cat);
   if (sl) { sl.classList.add('hl'); g.appendChild(sl); } // por cima das outras
 }
-const canHover = matchMedia('(hover: hover)');
 const sliceTarget = ev => ev.target.closest('.leg, .slice');
 $('charts').addEventListener('mouseover', ev => { const t = sliceTarget(ev); if (canHover.matches && t) { sliceHover = t.dataset.cat; paintSlice(); } });
 $('charts').addEventListener('mouseout', ev => { const t = sliceTarget(ev); if (canHover.matches && t && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.leg, .slice'))) { sliceHover = null; paintSlice(); } });
