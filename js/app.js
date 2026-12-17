@@ -456,7 +456,7 @@ function selectRow(el) {
 }
 $('charts').addEventListener('click', ev => {
   const leg = ev.target.closest('.evo-leg');
-  if (leg) { evoSel = evoSel === leg.dataset.cat ? null : leg.dataset.cat; paintEvo(); return; }
+  if (leg) { const off = evoSel === leg.dataset.cat; evoSel = off ? null : leg.dataset.cat; if (off) { evoHover = null; evoMute = leg.dataset.cat; } paintEvo(); return; }
   const g = ev.target.closest('.bar-col');
   if (!g) {
     // Qualquer outra área do cartão de evolução (fora da legenda, das barras e do menu) desmarca a categoria
@@ -466,7 +466,7 @@ $('charts').addEventListener('click', ev => {
   }
   const seg = ev.target.closest('.evo-bar i');
   if (seg) { // cor da categoria na barra: igual a clicar na legenda (destaca e mostra o valor); noutro mês, seleciona o mês também
-    if (selectedMonth === g.dataset.month) { evoSel = evoSel === seg.dataset.cat ? null : seg.dataset.cat; paintEvo(); return; }
+    if (selectedMonth === g.dataset.month) { const off = evoSel === seg.dataset.cat; evoSel = off ? null : seg.dataset.cat; if (off) { evoHover = null; evoMute = seg.dataset.cat; } paintEvo(); return; }
     evoSel = seg.dataset.cat;
   }
   selectedMonth = selectedMonth === g.dataset.month ? null : g.dataset.month;
@@ -476,10 +476,10 @@ $('charts').addEventListener('click', ev => {
   render();
 });
 // Pizza: passar o mouse (ou foco) destaca a fatia; clicar/tocar na categoria ou na fatia a seleciona e mostra o valor gasto dela
-let sliceHover = null, sliceSel = null;
+let sliceHover = null, sliceSel = null, sliceMute = null; // sliceMute: ignora o hover da categoria recém-desmarcada até o mouse sair
 const canHover = matchMedia('(hover: hover)');
 // Evolução: destaque de categoria (mouse/foco = provisório, clique/toque = fixo)
-let evoHover = null, evoSel = null;
+let evoHover = null, evoSel = null, evoMute = null; // evoMute: categoria cujo hover é ignorado até o mouse sair (logo após desmarcar por clique)
 function paintEvo() {
   const evo = document.querySelector('#charts .evo');
   if (!evo) return;
@@ -492,8 +492,8 @@ function paintEvo() {
   });
 }
 const evoTarget = ev => ev.target.closest('.evo-leg, .evo-bar i');
-$('charts').addEventListener('mouseover', ev => { const e = evoTarget(ev); if (canHover.matches && e) { evoHover = e.dataset.cat; paintEvo(); } });
-$('charts').addEventListener('mouseout', ev => { const e = evoTarget(ev); if (canHover.matches && e && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.evo-leg, .evo-bar i'))) { evoHover = null; paintEvo(); } });
+$('charts').addEventListener('mouseover', ev => { const e = evoTarget(ev); if (canHover.matches && e) { if (e.dataset.cat === evoMute) return; evoMute = null; evoHover = e.dataset.cat; paintEvo(); } });
+$('charts').addEventListener('mouseout', ev => { const e = evoTarget(ev); if (canHover.matches && e && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.evo-leg, .evo-bar i'))) { evoHover = null; evoMute = null; paintEvo(); } });
 $('charts').addEventListener('focusin', ev => { const e = ev.target.closest('.evo-leg'); if (e) { evoHover = e.dataset.cat; paintEvo(); } });
 $('charts').addEventListener('focusout', ev => { if (ev.target.closest('.evo-leg')) { evoHover = null; paintEvo(); } });
 $('charts').addEventListener('keydown', ev => {
@@ -515,13 +515,13 @@ function paintSlice() {
   if (sl) { sl.classList.add('hl'); g.appendChild(sl); } // por cima das outras
 }
 const sliceTarget = ev => ev.target.closest('.leg, .slice');
-$('charts').addEventListener('mouseover', ev => { const t = sliceTarget(ev); if (canHover.matches && t) { sliceHover = t.dataset.cat; paintSlice(); } });
-$('charts').addEventListener('mouseout', ev => { const t = sliceTarget(ev); if (canHover.matches && t && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.leg, .slice'))) { sliceHover = null; paintSlice(); } });
+$('charts').addEventListener('mouseover', ev => { const t = sliceTarget(ev); if (canHover.matches && t) { if (t.dataset.cat === sliceMute) return; sliceMute = null; sliceHover = t.dataset.cat; paintSlice(); } });
+$('charts').addEventListener('mouseout', ev => { const t = sliceTarget(ev); if (canHover.matches && t && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.leg, .slice'))) { sliceHover = null; sliceMute = null; paintSlice(); } });
 $('charts').addEventListener('focusin', ev => { const t = ev.target.closest('.leg'); if (t) { sliceHover = t.dataset.cat; paintSlice(); } });
 $('charts').addEventListener('focusout', ev => { if (ev.target.closest('.leg')) { sliceHover = null; paintSlice(); } });
 $('charts').addEventListener('click', ev => {
   const t = sliceTarget(ev);
-  if (t) sliceSel = sliceSel === t.dataset.cat ? null : t.dataset.cat;
+  if (t) { const off = sliceSel === t.dataset.cat; sliceSel = off ? null : t.dataset.cat; if (off) { sliceHover = null; sliceMute = t.dataset.cat; } }
   else if (!ev.target.closest('.bar-col')) sliceSel = null;
   else return;
   paintSlice();

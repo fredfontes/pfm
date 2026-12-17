@@ -8,7 +8,7 @@ Tudo roda no navegador: nenhum arquivo é enviado a servidor. Os dados ficam no 
 - Endereço: https://pfm.cash (os dados ficam por domínio: ao mudar de endereço, leve-os com o backup)
 - Material 3 (Material Web via esm.run)
 - Detecção automática do tipo de arquivo e do banco
-- Versão atual: 0.48
+- Versão atual: 0.49
 
 ## Suporte por banco
 
@@ -109,7 +109,7 @@ Com mais de 6 faturas, as pílulas ficam numa seção "Faturas (N)" recolhida; a
 
 ## Evolução por categoria e ano do histórico (0.43)
 
-(0.48: clicar na cor de uma categoria na barra destaca a categoria e mostra o valor na legenda (no mês já selecionado alterna; noutro mês também seleciona o mês); clicar em qualquer outra área do cartão (fora da legenda, das barras e do menu) desmarca a categoria. (0.47: linha suave de piso sob as barras. (0.45: sem grade nem fundo nas colunas; passar o mouse (ou foco) na legenda ou num trecho da barra destaca a categoria e esmaece as outras; clicar/tocar na legenda a fixa e mostra o total dela no período; clicar num trecho da barra só seleciona o mês (o clique de categoria é só na legenda, como na rosca). A legenda da rosca fica alinhada à direita no desktop.)
+(0.49: ao clicar de novo na categoria já marcada (legenda, barra ou rosca) ela é desmarcada e todas as cores voltam, mesmo com o mouse ainda em cima. (0.48: clicar na cor de uma categoria na barra destaca a categoria e mostra o valor na legenda (no mês já selecionado alterna; noutro mês também seleciona o mês); clicar em qualquer outra área do cartão (fora da legenda, das barras e do menu) desmarca a categoria. (0.47: linha suave de piso sob as barras. (0.45: sem grade nem fundo nas colunas; passar o mouse (ou foco) na legenda ou num trecho da barra destaca a categoria e esmaece as outras; clicar/tocar na legenda a fixa e mostra o total dela no período; clicar num trecho da barra só seleciona o mês (o clique de categoria é só na legenda, como na rosca). A legenda da rosca fica alinhada à direita no desktop.)
 
 (0.44: sem rótulos de valor no eixo esquerdo, menus arredondados, títulos de cartão com o mesmo tamanho e espaçamento, legenda da rosca no tamanho da legenda das barras.)
 
