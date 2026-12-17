@@ -1,5 +1,5 @@
-// Mantenha VERSION alinhada com a versão do README e do backup (0.50 -> pfm-0.50) para o cache atualizar.
-const VERSION = 'pfm-0.50';
+// Mantenha VERSION alinhada com a versão do README e do backup (0.51 -> pfm-0.51) para o cache atualizar.
+const VERSION = 'pfm-0.51';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest',
   './css/app.css',
