@@ -458,7 +458,17 @@ $('charts').addEventListener('click', ev => {
   const leg = ev.target.closest('.evo-leg');
   if (leg) { evoSel = evoSel === leg.dataset.cat ? null : leg.dataset.cat; paintEvo(); return; }
   const g = ev.target.closest('.bar-col');
-  if (!g) return;
+  if (!g) {
+    // Qualquer outra área do cartão de evolução (fora da legenda, das barras e do menu) desmarca a categoria
+    const card = ev.target.closest('.card');
+    if (card && card.querySelector('.evo') && !ev.target.closest('.pill-select') && evoSel) { evoSel = null; paintEvo(); }
+    return;
+  }
+  const seg = ev.target.closest('.evo-bar i');
+  if (seg) { // cor da categoria na barra: igual a clicar na legenda (destaca e mostra o valor); noutro mês, seleciona o mês também
+    if (selectedMonth === g.dataset.month) { evoSel = evoSel === seg.dataset.cat ? null : seg.dataset.cat; paintEvo(); return; }
+    evoSel = seg.dataset.cat;
+  }
   selectedMonth = selectedMonth === g.dataset.month ? null : g.dataset.month;
   if (selectedMonth) histYear = selectedMonth.slice(0, 4);
   monthChosen = true;
