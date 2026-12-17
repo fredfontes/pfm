@@ -118,7 +118,7 @@ export function donutHtml(items, cats, centerLabel) {
     a0 = a1;
     idx++;
   }
-  const svg = `<svg class="donut-svg" viewBox="0 0 200 200" role="img" aria-label="${esc(t('charts.pieAria', { label: centerLabel }))}"><g class="slices">${paths}</g>` +
+  const svg = `<svg class="donut-svg" viewBox="0 0 200 200" role="img" aria-label="${esc(t('charts.pieAria', { label: centerLabel }))}"><g class="slices">${paths}</g><g class="slice-top" pointer-events="none"></g>` +
     `<text x="100" y="94" text-anchor="middle" class="donut-lbl">${esc(centerLabel)}</text><text x="100" y="116" text-anchor="middle" class="donut-tot">${esc(brlShort(sum))}</text></svg>`;
   const legend = list.map(it => {
     const c = cats[it.cat] || { name: it.cat, color: '#80868b' };

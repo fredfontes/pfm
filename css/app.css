@@ -230,7 +230,8 @@ main > * { min-width: 0; }
 
 /* Destaque da fatia (hover no desktop, toque no celular) */
 .slice { transition: transform .15s ease, opacity .15s ease; transform-origin: 100px 100px; cursor: pointer; }
-.slices:has(.hl) .slice:not(.hl) { opacity: .55; }
+.slices:has(.cur) .slice:not(.cur) { opacity: .55; }
+.slice-top .slice { transition: none; pointer-events: none; }
 .slice.hl { transform: scale(1.07); }
 .donut .leg { cursor: pointer; border-radius: 6px; }
 .donut .leg.hl span, .donut .leg.hl b { font-weight: 700; }

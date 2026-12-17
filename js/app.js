@@ -503,16 +503,21 @@ $('charts').addEventListener('keydown', ev => {
 function paintSlice() {
   const svg = document.querySelector('#charts .donut-svg');
   if (!svg) return;
-  const g = svg.querySelector('.slices');
-  document.querySelectorAll('#charts .slice.hl, #charts .leg.hl, #charts .leg.sel').forEach(e => e.classList.remove('hl', 'sel'));
-  [...g.children].sort((a, b) => a.dataset.i - b.dataset.i).forEach(e => g.appendChild(e)); // devolve a ordem original
+  const g = svg.querySelector('.slices'), top = svg.querySelector('.slice-top');
+  document.querySelectorAll('#charts .slice.cur, #charts .leg.hl, #charts .leg.sel').forEach(e => e.classList.remove('cur', 'hl', 'sel'));
+  top.replaceChildren();
   const cat = sliceHover || sliceSel;
   document.querySelectorAll('#charts .leg').forEach(l => {
     if (cat && l.dataset.cat === cat) l.classList.add('hl');
     if (sliceSel && l.dataset.cat === sliceSel) l.classList.add('sel');
   });
   const sl = cat && [...g.children].find(e => e.dataset.cat === cat);
-  if (sl) { sl.classList.add('hl'); g.appendChild(sl); } // por cima das outras
+  if (sl) { // a fatia fica no lugar (mover o nó no DOM cancelava o clique); uma cópia ampliada, sem receber o mouse, vai por cima
+    sl.classList.add('cur');
+    const c = sl.cloneNode(true);
+    c.classList.add('hl');
+    top.appendChild(c);
+  }
 }
 const sliceTarget = ev => ev.target.closest('.leg, .slice');
 $('charts').addEventListener('mouseover', ev => { const t = sliceTarget(ev); if (canHover.matches && t) { if (t.dataset.cat === sliceMute) return; sliceMute = null; sliceHover = t.dataset.cat; paintSlice(); } });
